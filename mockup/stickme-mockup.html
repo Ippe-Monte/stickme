@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>StickMe by Monte · V.0.04.00</title>
+<title>StickMe by Monte · V.0.05.00</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Mitr:wght@500;700&family=Noto+Sans+Thai:wght@400;600;700;800&family=Prompt:wght@600;800&display=swap" rel="stylesheet">
@@ -145,6 +145,20 @@ h2.sec{font-size:17px;margin:4px 0 -4px}
 .gen .art{width:180px;height:180px;border-radius:40px;background:var(--yellow-soft);display:grid;place-items:center;animation:bob 1.2s ease-in-out infinite}
 .gen .art svg{width:70%;height:70%}
 @keyframes bob{50%{transform:translateY(-6px)}}
+.kind-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px;min-height:96px}
+.kind-card b{display:block;font-size:16px;margin-bottom:4px}
+.kind-ic{width:52px;height:52px;border-radius:16px;background:var(--brand-soft,#FFE3D1);color:var(--brand);display:grid;place-items:center;flex:none}
+.mv .face{transform-origin:50% 90%}
+.mv-bob .face{animation:mvBob 1.2s ease-in-out infinite}
+.mv-sway .face{animation:mvSway 1.6s ease-in-out infinite}
+.mv-shake .face{animation:mvShake .5s linear infinite}
+.mv-zoom .face{animation:mvZoom 1.4s ease-in-out infinite}
+@keyframes mvBob{50%{transform:translateY(-6%)}}
+@keyframes mvSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes mvShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3%)}75%{transform:translateX(3%)}}
+@keyframes mvZoom{0%,100%{transform:scale(.92)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.mv .face{animation:none!important}}
+
 .steps{list-style:none;padding:0;margin:0;width:100%;display:flex;flex-direction:column;gap:8px;text-align:left}
 .steps li{padding:10px 14px;border-radius:14px;background:var(--card);color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
 .steps li svg{width:18px;height:18px;flex:none}
@@ -223,7 +237,7 @@ const PROMOS={SAVE20:{pct:20},WELCOME10:{pct:10}};
 const OWNER_CODE="MONTEOWNER";
 const promoPrice=p=>S.promoApplied?Math.round(p*(100-PROMOS[S.promoApplied].pct)/100):p;
 const FREE_DAILY=5, COIN_PER=5, AD_REWARD=5, AD_MAX=5, MIN_LINE=8;
-const TITLES={home:"หน้าแรก",library:"สติกเกอร์ของฉัน",setup:"ตั้งค่าสติกเกอร์",generating:"กำลังสร้าง",result:"ผลลัพธ์",store:"ร้านคอยน์ & ภารกิจ",profile:"โปรไฟล์"};
+const TITLES={home:"หน้าแรก",library:"สติกเกอร์ของฉัน",setup:"ตั้งค่าสติกเกอร์",generating:"กำลังสร้าง",result:"ผลลัพธ์",store:"ร้านคอยน์ & ภารกิจ",profile:"โปรไฟล์",kind:"เลือกประเภทสติกเกอร์"};
 
 /* ---------- Helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -270,7 +284,8 @@ function stickerHTML(st,style){
  const f=(FONTS.find(x=>x.id===st.font)||FONTS[0]).css;
  const edge=st.color==="#3B2A3A"?"#FFFFFF":"#3B2A3A";
  const fs=st.text.length>14?9:11;
- return `<div class="stk"><div class="face">${mascot(hue)}</div><div class="txt" style="left:${st.tx}%;top:${st.ty}%;font-family:${f};color:${st.color};font-size:${fs}cqw;text-shadow:${outline(st.stroke,edge)}">${esc(st.text)}</div></div>`;
+ const mv=st.motion?` mv mv-${st.motion}`:"";
+ return `<div class="stk${mv}"><div class="face">${mascot(hue)}</div><div class="txt" style="left:${st.tx}%;top:${st.ty}%;font-family:${f};color:${st.color};font-size:${fs}cqw;text-shadow:${outline(st.stroke,edge)}">${esc(st.text)}</div></div>`;
 }
 function seedSets(){
  return [
@@ -281,13 +296,13 @@ function seedSets(){
 
 /* ---------- State ---------- */
 const S={page:"home",stack:[],day:todayBkk(),freeUsed:0,adToday:0,coins:30,ledger:[],sets:[],
- draft:{photo:null,style:"big_eyes",count:4,mode:"auto",cat:"teasing_friends",custom:[]},
+ draft:{photo:null,style:"big_eyes",count:4,mode:"auto",cat:"teasing_friends",custom:[],kind:"static",motion:"bob",frames:10},
  err:"",job:null,curSet:null,sel:0,libTab:"all",helpSeen:false,dark:false,owner:false,promoUsed:[],promoApplied:null,promoMsg:"",authed:false,userName:"",userLine:"",lf:{name:"",email:"",pass:""},lErr:"",lMode:"in"};
 function resetDemo(){
  S.freeUsed=0;S.adToday=0;S.coins=30;S.day=todayBkk();
  S.ledger=[{t:"รับคอยน์เริ่มต้น (ทดลอง)",d:"+30",at:"เริ่มต้น"}];
  S.sets=seedSets();S.curSet=null;S.job=null;S.err="";S.owner=false;S.promoUsed=[];S.promoApplied=null;S.promoMsg="";
- S.draft={photo:null,style:"big_eyes",count:4,mode:"auto",cat:"teasing_friends",custom:[]};
+ S.draft={photo:null,style:"big_eyes",count:4,mode:"auto",cat:"teasing_friends",custom:[],kind:"static",motion:"bob",frames:10};
 }
 const freeLeft=()=>Math.max(0,FREE_DAILY-S.freeUsed);
 const costOf=n=>{if(S.owner) return {f:n,coin:0};const f=Math.min(n,freeLeft());return {f,coin:(n-f)*COIN_PER};};
@@ -322,7 +337,23 @@ function checkDay(){
  if(d!==S.day){S.day=d;S.freeUsed=0;S.adToday=0;toast("เริ่มวันใหม่ สิทธิ์ฟรีกลับมาแล้ว");}
 }
 
+const MOTIONS=[{id:"bob",name:"เด้ง"},{id:"sway",name:"โยก"},{id:"shake",name:"สั่น"},{id:"zoom",name:"ซูม"}];
+
 /* ---------- Pages ---------- */
+function renderKind(){
+ return `
+ <p class="sm muted" style="margin:0">เลือกประเภทก่อนเริ่มสร้าง ทั้งสองแบบใช้สิทธิ์ฟรีและคอยน์เหมือนกันในต้นแบบนี้</p>
+ <button class="kind-card" data-act="pickKind" data-v="static">
+  <span class="kind-ic">${ic("image",28)}</span>
+  <span style="flex:1;min-width:0"><b>สร้างรูปภาพสติกเกอร์</b><span class="xs muted">อัปโหลดรูป ได้ภาพนิ่ง PNG พื้นหลังโปร่งใส 512×512</span></span>
+  ${ic("chev",18)}
+ </button>
+ <button class="kind-card" data-act="pickKind" data-v="anim">
+  <span class="kind-ic">${ic("sparkle",28)}</span>
+  <span style="flex:1;min-width:0"><b>สร้างสติกเกอร์เคลื่อนไหว</b><span class="xs muted">เลือกท่าเด้ง โยก สั่น หรือซูม ได้ไฟล์ APNG 5–20 เฟรม</span></span>
+  ${ic("chev",18)}
+ </button>`;
+}
 function emptyBox(title,sub,withBtn){
  return `<div class="card empty">${ic("image",56)}<b>${title}</b><span class="xs">${sub}</span>${withBtn?'<button class="btn sm" data-act="newSticker">+ สร้างสติกเกอร์ใหม่</button>':""}</div>`;
 }
@@ -379,9 +410,16 @@ function renderSetup(){
   <div class="row gap8 wrap"><button class="chip" data-act="sample">ใช้รูปตัวอย่าง</button>${d.photo?'<button class="chip" data-act="clearPhoto">ลบรูป</button>':""}</div>
  </section>
  <section class="section">
-  <div class="lbl">2. สไตล์ลายเส้น</div>
+  <div class="lbl">2. สไตล์ลายเส้น${d.kind==="anim"?" (เคลื่อนไหว)":""}</div>
   <div class="stylegrid">${STYLES.map(s=>`<button class="stylebtn ${d.style===s.id?"on":""}" data-act="style" data-v="${s.id}"><span class="dot" style="background:${s.hue}"></span>${s.name}</button>`).join("")}</div>
  </section>
+ ${d.kind==="anim"?`<section class="section">
+  <div class="lbl">ท่าเคลื่อนไหว</div>
+  <div class="chips">${MOTIONS.map(m=>`<button class="chip ${d.motion===m.id?"on":""}" data-act="motion" data-v="${m.id}">${m.name}</button>`).join("")}</div>
+  <div class="lbl" style="margin-top:10px">จำนวนเฟรม</div>
+  <div class="seg">${[5,10,20].map(n=>`<button class="${d.frames===n?"on":""}" data-act="frames" data-v="${n}">${n} เฟรม</button>`).join("")}</div>
+  <div class="xs muted">APNG ไม่เกิน 320×270 px และ 300 KB ต่อรูป (กติกาที่ตั้งไว้ในต้นแบบ)</div>
+ </section>`:""}
  <section class="section">
   <div class="lbl">3. จำนวนสติกเกอร์</div>
   <div class="seg">${[1,4,8,16].map(n=>`<button class="${d.count===n?"on":""}" data-act="count" data-v="${n}">${n} รูป</button>`).join("")}</div>
@@ -407,11 +445,11 @@ function renderGenerating(){
  return `<div class="gen">
   <div class="art">${mascot(hue)}</div>
   <h2 style="margin:0;font-size:19px">กำลังสร้าง ${j.n} สติกเกอร์</h2>
-  <div class="sm muted">AI กำลังเปลี่ยนรูปของคุณเป็นคาแรคเตอร์ (ตัวอย่าง)</div>
+  <div class="sm muted">${j.kind==="anim"?"AI สร้างคาแรคเตอร์ แล้วเรนเดอร์เฟรมเคลื่อนไหวในเครื่อง (ตัวอย่าง)":"AI กำลังเปลี่ยนรูปของคุณเป็นคาแรคเตอร์ (ตัวอย่าง)"}</div>
   <ol class="steps" id="steps">
    <li class="on">${ic("sparkle",18)} วิเคราะห์รูปต้นแบบ</li>
    <li>${ic("sparkle",18)} สร้างคาแรคเตอร์ด้วย AI</li>
-   <li>${ic("sparkle",18)} ตัดพื้นหลังให้โปร่งใส</li>
+   <li>${ic("sparkle",18)} ${j.kind==="anim"?"เรนเดอร์เฟรมและรวมเป็น APNG":"ตัดพื้นหลังให้โปร่งใส"}</li>
   </ol>
   <div class="pbar"><i id="gbar"></i></div>
   <div class="ad-slot" id="adSlot"><span>โฆษณาคั่นระหว่างรอ (ตัวอย่าง)</span><button class="btn sm ghost" id="adClose" data-act="closeAd" disabled>ปิดโฆษณา</button></div>
@@ -426,8 +464,8 @@ function renderResult(){
  <div class="grid-res ${n>=8?"c4":"c2"}">${set.stickers.map((st,i)=>`<div class="cell" role="button" data-act="edit" data-i="${i}"><span class="idx">${i+1}</span>${stickerHTML(st,set.style)}</div>`).join("")}</div>
  <div class="section">
   <div class="row between"><b>${esc(set.name)}</b><span class="status ${set.exported?"st-done":"st-wait"}">${set.exported?"ส่งออก LINE แล้ว":"ยังไม่ส่งออก"}</span></div>
-  <button class="btn" data-act="savePng">บันทึกทั้งหมดเป็น PNG 512×512 (พื้นหลังโปร่งใส)</button>
-  <button class="btn ghost" data-act="exportLine" ${canLine?"":"disabled"}>ส่งออกชุด LINE Creators (.ZIP)</button>
+  <button class="btn" data-act="savePng">${set.kind==="anim"?"บันทึกทั้งชุดเป็น APNG (พื้นหลังโปร่งใส)":"บันทึกทั้งหมดเป็น PNG 512×512 (พื้นหลังโปร่งใส)"}</button>
+  <button class="btn ghost" data-act="exportLine" ${canLine?"":"disabled"}>${set.kind==="anim"?"ส่งออกชุด LINE Animated (.ZIP)":"ส่งออกชุด LINE Creators (.ZIP)"}</button>
   ${canLine?"":`<div class="xs muted">ต้องมีอย่างน้อย ${MIN_LINE} รูปก่อนส่งออก LINE (กติกาในต้นแบบนี้)</div>`}
  </div>`;
 }
@@ -479,7 +517,7 @@ function renderProfile(){
   ${menuRow("trash","ลบสติกเกอร์ทั้งหมด","ลบทุกชุดในแกลเลอรี","confirmClear","",true)}
   ${menuRow("refresh","รีเซ็ตต้นแบบ","กลับไปเป็นข้อมูลตั้งต้น","confirmReset","",true)}
  </div></div>
- <p class="xs muted" style="text-align:center">StickMe by Monte · V.0.04.00 · ข้อมูลทดลองทั้งหมด</p>`;
+ <p class="xs muted" style="text-align:center">StickMe by Monte · V.0.05.00 · ข้อมูลทดลองทั้งหมด</p>`;
 }
 
 /* ---------- Actions: generate flow ---------- */
@@ -497,7 +535,7 @@ function confirmGen(){
  }
  const c=costOf(d.count);
  if(c.coin>S.coins){toast(`คอยน์ไม่พอ ต้องใช้ ${c.coin} คอยน์`);go("store");return;}
- S.job={texts,f:c.f,coin:c.coin,style:d.style,n:d.count};
+ S.job={texts,f:c.f,coin:c.coin,style:d.style,n:d.count,kind:d.kind,motion:d.motion,frames:d.frames};
  go("generating",{replace:true});
  startGen();
 }
@@ -517,7 +555,9 @@ function finishGen(){
  S.freeUsed+=j.f;S.coins-=j.coin;
  if(j.f) ledger(`ใช้สิทธิ์ฟรี ${j.f} รูป`,"ฟรี");
  if(j.coin) ledger(`สร้างสติกเกอร์ ${j.coin/COIN_PER} รูป`,`-${j.coin}`);
- const set={id:newId(),name:`ชุดใหม่ ${S.sets.length+1}`,style:j.style,exported:false,stickers:j.texts.map(t=>mk(t))};
+ const set={id:newId(),name:`ชุดใหม่ ${S.sets.length+1}`,style:j.style,exported:false,stickers:j.texts.map(t=>({...mk(t),motion:j.kind==="anim"?j.motion:null,frames:j.kind==="anim"?j.frames:null}))};
+ set.kind=j.kind||"static";
+ if(set.kind==="anim") set.name=`ชุดเคลื่อนไหว ${S.sets.length+1}`;
  S.sets.unshift(set);S.curSet=set.id;S.job=null;
  toast("สร้างสติกเกอร์เสร็จแล้ว");
  go("result",{replace:true});
@@ -557,7 +597,7 @@ document.addEventListener("pointercancel",()=>{drag=false;});
 function exportLine(){
  const set=curSet();if(!set||set.stickers.length<MIN_LINE) return;
  openSheet(`<div class="grab"></div><h3 class="sh">ส่งออกชุด LINE Creators</h3>
- <ul class="plist"><li>จำนวน ${set.stickers.length} รูป (ตรงกติกาตัวอย่าง)</li><li>ย่อทุกรูปไม่เกิน 370×320 px อัตโนมัติ</li><li>สร้างรูป Main 240×240 px และ Tab 96×74 px</li><li>บีบอัดเป็นไฟล์ .ZIP พร้อมอัปโหลด</li></ul>
+ <ul class="plist"><li>จำนวน ${set.stickers.length} รูป (ตรงกติกาตัวอย่าง)</li><li>${set.kind==="anim"?"แปลงเป็น APNG ไม่เกิน 320×270 px และ 300 KB ต่อรูป":"ย่อทุกรูปไม่เกิน 370×320 px อัตโนมัติ"}</li><li>สร้างรูป Main 240×240 px และ Tab 96×74 px</li><li>บีบอัดเป็นไฟล์ .ZIP พร้อมอัปโหลด</li></ul>
  <button class="btn" data-act="zipNow">สร้างไฟล์ .ZIP (จำลอง)</button>
  <button class="btn ghost" data-act="openLine">เปิดหน้าอัปโหลด LINE Creators (In-App Browser)</button>
  <button class="btn ghost" data-act="closeSheet">ปิด</button>`);
@@ -580,7 +620,7 @@ function openLedger(){
 function openHelp(){
  S.helpSeen=true;
  openSheet(`<div class="grab"></div><h3 class="sh">อ่านก่อนทดลอง</h3>
- <ul class="plist"><li>ข้อมูลทั้งหมดเป็นข้อมูลทดลอง ไม่มีการเชื่อมต่อฐานข้อมูล AI หรือระบบชำระเงินจริง</li><li>ลองสร้างสติกเกอร์: กด + สร้าง แล้วอัปโหลดรูป (หรือกด “ใช้รูปตัวอย่าง”) เลือกจำนวนและข้อความ แล้วกดสร้าง</li><li>สิทธิ์ฟรี 5 รูปต่อวัน เมื่อหมดแล้วจะหักคอยน์ 5 คอยน์ต่อรูป</li><li>ลองดูโฆษณารับคอยน์ หรือซื้อแพ็กเกจในแท็บร้านคอยน์ (จำลอง ไม่มีการตัดเงิน)</li><li>รีเซ็ตข้อมูลทดลองได้ที่ ฉัน แล้วกดรีเซ็ตต้นแบบ</li></ul>
+ <ul class="plist"><li>ข้อมูลทั้งหมดเป็นข้อมูลทดลอง ไม่มีการเชื่อมต่อฐานข้อมูล AI หรือระบบชำระเงินจริง</li><li>แผนผู้ให้บริการ (ยังไม่เชื่อมต่อจริง): ภาพนิ่งใช้ Cloudflare Workers AI · รูปถ่ายคนใช้ fal.ai · สติกเกอร์เคลื่อนไหวเรนเดอร์ APNG ในเครื่อง</li><li>ลองสร้างสติกเกอร์: กด + สร้าง เลือกประเภท (รูปภาพหรือเคลื่อนไหว) แล้วอัปโหลดรูป (หรือกด “ใช้รูปตัวอย่าง”) เลือกจำนวนและข้อความ แล้วกดสร้าง</li><li>สิทธิ์ฟรี 5 รูปต่อวัน เมื่อหมดแล้วจะหักคอยน์ 5 คอยน์ต่อรูป</li><li>ลองดูโฆษณารับคอยน์ หรือซื้อแพ็กเกจในแท็บร้านคอยน์ (จำลอง ไม่มีการตัดเงิน)</li><li>รีเซ็ตข้อมูลทดลองได้ที่ ฉัน แล้วกดรีเซ็ตต้นแบบ</li></ul>
  <button class="btn" data-act="closeSheet">เข้าใจแล้ว</button>`);
 }
 
@@ -607,7 +647,7 @@ function renderLogin(){
   </div>
   <button class="link" data-act="loginToggle">${signup?"มีบัญชีแล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครใหม่"}</button>
   <p class="xs muted" style="margin:0">การเข้าสู่ระบบครั้งแรกต้องต่ออินเทอร์เน็ต · <u data-act="privacy" style="cursor:pointer">นโยบายความเป็นส่วนตัว</u></p>
-  <div class="xs muted">V.0.04.00</div>
+  <div class="xs muted">V.0.05.00</div>
  </section>`;
 }
 function loginAs(name,line){
@@ -622,8 +662,11 @@ const ACT={
  nav:d=>{S.stack=[];S.page=d.p;S.err="";window.scrollTo(0,0);render();},
  go:d=>go(d.p),
  back:()=>back(),
- newSticker:()=>{S.err="";S.stack=S.page==="home"?[]:S.stack;go("setup");},
- tpl:d=>{S.draft.cat=d.cat;S.draft.mode="auto";S.err="";go("setup");},
+ newSticker:()=>{S.err="";S.stack=S.page==="home"?[]:S.stack;go("kind");},
+ pickKind:d=>{S.draft.kind=d.v;S.err="";go("setup");},
+ motion:d=>{S.draft.motion=d.v;render();},
+ frames:d=>{S.draft.frames=+d.v;render();},
+ tpl:d=>{S.draft.cat=d.cat;S.draft.mode="auto";S.draft.kind="static";S.err="";go("setup");},
  style:d=>{S.draft.style=d.v;render();},
  count:d=>{S.draft.count=+d.v;S.err="";render();},
  mode:d=>{S.draft.mode=d.v;S.err="";render();},
@@ -643,7 +686,7 @@ const ACT={
  edit:d=>openEditor(+d.i),
  font:d=>{curSet().stickers[S.sel].font=d.v;openEditor(S.sel);},
  color:d=>{curSet().stickers[S.sel].color=d.v;openEditor(S.sel);},
- savePng:()=>toast("บันทึก PNG 512×512 ลงแกลเลอรี (จำลอง)"),
+ savePng:()=>toast(curSet()&&curSet().kind==="anim"?"บันทึก APNG ลงแกลเลอรี (จำลอง)":"บันทึก PNG 512×512 ลงแกลเลอรี (จำลอง)"),
  exportLine:()=>exportLine(),
  zipNow:()=>{curSet().exported=true;closeSheet();render();toast("สร้างไฟล์ .ZIP แล้ว (จำลอง)");},
  openLine:()=>toast("เปิด In-App Browser (จำลอง) — ยังไม่เชื่อมต่อจริง"),
@@ -717,14 +760,14 @@ document.addEventListener("change",e=>{
 
 /* ---------- Render ---------- */
 function pageBar(){
- const canBack=["setup","result","store"].includes(S.page);
- const t=S.page==="result"&&curSet()?curSet().name:TITLES[S.page];
+ const canBack=["kind","setup","result","store"].includes(S.page);
+ const t=S.page==="result"&&curSet()?curSet().name:(S.page==="setup"&&S.draft.kind==="anim"?"ตั้งค่าสติกเกอร์เคลื่อนไหว":TITLES[S.page]);
  return `${canBack?`<button class="chip" data-act="back" aria-label="ย้อนกลับ"><span style="display:inline-flex;transform:rotate(180deg)">${ic("chev",16)}</span> กลับ</button>`:""}<span class="ttl">${esc(t)}</span>`;
 }
 function render(){
  checkDay();
  if(!S.authed) S.page="login";
- const views={login:renderLogin,home:renderHome,library:renderLibrary,setup:renderSetup,generating:renderGenerating,result:renderResult,store:renderStore,profile:renderProfile};
+ const views={login:renderLogin,kind:renderKind,home:renderHome,library:renderLibrary,setup:renderSetup,generating:renderGenerating,result:renderResult,store:renderStore,profile:renderProfile};
  $("#view").innerHTML=(views[S.page]||renderHome)();
  $("#pagebar").innerHTML=pageBar();
  $("#coinChip").innerHTML=`${coin(18)}<span class="money">${S.coins}</span>`;
