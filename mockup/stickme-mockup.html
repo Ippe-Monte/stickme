@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StickMe by Monte · V.0.04.00</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Mitr:wght@500;700&family=Noto+Sans+Thai:wght@400;600;700;800&family=Prompt:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF9F0;--card:#FFFFFF;--ink:#3B2A3A;--muted:#8A7A86;--line:#F2E6DA;
+  --brand:#FF8F5A;--brand-strong:#D9551F;--brand-soft:#FFE6D5;
+  --mint-soft:#DDF7EA;--yellow-soft:#FFF1B8;--pink-soft:#FFDDE6;--blue-soft:#DDEBFF;--blue-strong:#2B5CA8;
+  --ok:#1E7F59;--warn:#9A6200;--danger:#C93B3B;
+  --shadow:0 6px 18px rgba(59,42,58,.08);
+  --page:linear-gradient(160deg,#FFF3C4 0%,#FFE3D0 45%,#D9F6E9 100%);
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#1E1923;--card:#2A2331;--ink:#F7EEF5;--muted:#B9AABB;--line:#3B3242;
+  --brand:#FF9A6E;--brand-strong:#FFB08A;--brand-soft:#4A3129;
+  --mint-soft:#1E3B31;--yellow-soft:#4A4220;--pink-soft:#4A2A36;--blue-soft:#243450;--blue-strong:#9CC4FF;
+  --ok:#7FD9B3;--warn:#F5C86A;--danger:#FF8A8A;
+  --shadow:0 6px 18px rgba(0,0,0,.35);--page:#1E1923;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);background-attachment:fixed;color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;font-size:14px;line-height:1.45;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+svg{display:block}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column}
+@media (min-width:500px){.app{min-height:860px;margin:24px auto;border-radius:32px;box-shadow:0 20px 50px rgba(59,42,58,.18);overflow:hidden}}
+.top{position:sticky;top:0;z-index:20;height:60px;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.wordmark{font-family:Prompt,sans-serif;font-weight:800;font-size:19px;background:linear-gradient(90deg,#FF7A59,#FFB300 40%,#3CC596 70%,#4FA8FF);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.2px}
+.pill{font-size:11px;font-weight:700;background:var(--card);color:var(--ink);border-radius:999px;padding:2px 8px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.logo{width:36px;height:36px;border-radius:28%;background:linear-gradient(135deg,#FFE27A,#FF9A62);display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.12);overflow:hidden}
+.logo svg{width:86%;height:86%}
+.coin-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:var(--yellow-soft);font-weight:700;font-size:13px;white-space:nowrap}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#C9F2DF,#FFC9DE);display:grid;place-items:center;border:2px solid var(--card);box-shadow:var(--shadow);flex:none}
+.pagebar{position:sticky;top:60px;z-index:19;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--bg);font-size:17px;font-weight:700}
+.pagebar .ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.content{padding:12px 16px 130px;display:flex;flex-direction:column;gap:14px;flex:1}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:14px}
+.row{display:flex;align-items:center}
+.between{justify-content:space-between}
+.gap8{gap:8px}
+.wrap{flex-wrap:wrap}
+.muted{color:var(--muted)}
+.sm{font-size:12.5px}
+.xs{font-size:12px}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+h2.sec{font-size:17px;margin:4px 0 -4px}
+.lbl{font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center}
+.quota{font-size:19px;font-weight:800}
+.quota-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.quota-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#FFC24B);border-radius:99px;transition:width .3s}
+.btn{width:100%;min-height:48px;border-radius:16px;background:var(--brand);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;text-align:center;line-height:1.25;box-shadow:0 4px 12px rgba(217,85,31,.25)}
+.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:var(--brand-soft);color:var(--brand-strong);box-shadow:none}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.big{min-height:56px;font-size:17px}
+.btn.sm{min-height:36px;font-size:13px;width:auto;padding:6px 12px;border-radius:12px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:40px;border-radius:11px;font-weight:700;font-size:14px}
+.seg button.on{background:var(--card);color:var(--brand-strong);box-shadow:var(--shadow)}
+.input{width:100%;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:10px 12px;font:inherit;font-size:15px;color:var(--ink)}
+.input:focus{outline:none;border-color:var(--brand)}
+.input.err{border-color:var(--danger)}
+.err-msg{color:var(--danger);font-size:12.5px;font-weight:600}
+.section{display:flex;flex-direction:column;gap:8px}
+.upload{width:100%;min-height:150px;border-radius:20px;border:2px dashed #E7B9A0;background:var(--yellow-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;overflow:hidden;text-align:center}
+.upload svg{width:34px;height:34px;color:var(--brand-strong)}
+.upload span{font-size:12.5px;color:var(--muted)}
+.upload img{width:100%;max-height:200px;object-fit:contain;border-radius:14px}
+.upload .sample{width:120px;height:120px}
+.stylegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stylebtn{display:flex;align-items:center;gap:8px;padding:10px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);text-align:left;font-weight:700;font-size:13px}
+.stylebtn.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.hscroll{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:4px 16px 10px;scroll-snap-type:x mandatory;scroll-padding:16px}
+.hscroll::-webkit-scrollbar{display:none}
+.tpl{flex:0 0 150px;scroll-snap-align:start;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:10px;text-align:left;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.tpl b{font-size:14px}
+.tpl span{font-size:12px;color:var(--muted)}
+.stk{position:relative;container-type:inline-size;border-radius:16px;overflow:hidden;background-color:#fff;background-image:linear-gradient(45deg,#EEE 25%,transparent 25%),linear-gradient(-45deg,#EEE 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#EEE 75%),linear-gradient(-45deg,transparent 75%,#EEE 75%);background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0;aspect-ratio:1;user-select:none}
+.stk .face{position:absolute;inset:4% 10% 14%}
+.stk .face svg{width:100%;height:100%}
+.stk .txt{position:absolute;transform:translate(-50%,-50%);width:94%;text-align:center;font-weight:800;line-height:1.15;word-break:break-word;pointer-events:none}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thumbs .stk,.tpl .stk{border-radius:12px}
+.setrow{display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.setrow .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.status{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st-wait{background:var(--yellow-soft);color:var(--warn)}
+.st-done{background:var(--mint-soft);color:var(--ok)}
+.grid-res{display:grid;gap:10px}
+.grid-res.c2{grid-template-columns:1fr 1fr}
+.grid-res.c4{grid-template-columns:repeat(4,1fr)}
+.cell{position:relative;width:100%;cursor:pointer}
+.cell .idx{position:absolute;top:6px;left:6px;z-index:2;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:999px;padding:1px 7px}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);height:74px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--card);border-top:1px solid var(--line);z-index:30;padding:0 6px env(safe-area-inset-bottom)}
+.bottom[hidden]{display:none}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted);font-weight:600;min-height:52px}
+.nav-item svg{width:24px;height:24px}
+.nav-item.on{color:var(--brand-strong)}
+.nav-plus{width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;margin:-26px auto 0;box-shadow:0 6px 16px rgba(217,85,31,.35)}
+.nav-plus svg{width:28px;height:28px}
+.scrim{position:fixed;inset:0;background:rgba(20,12,22,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(440px,100%);background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto}
+.sh{margin:0;font-size:17px}
+.hint{margin:0;color:var(--muted);font-size:12.5px}
+.eprev{width:200px;align-self:center}
+.eprev .stk{border-radius:20px;touch-action:none;cursor:grab}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
+.sw.on{outline:3px solid var(--brand);outline-offset:2px}
+.range{width:100%;accent-color:var(--brand)}
+.plist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.plist li{font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.ico{width:38px;height:38px;border-radius:12px;background:var(--brand-soft);color:var(--brand-strong);display:grid;place-items:center;flex:none}
+.ico svg{width:20px;height:20px}
+.menu-group{display:flex;flex-direction:column;gap:6px}
+.menu-group h3{font-size:12px;color:var(--muted);margin:6px 4px 0;font-weight:700}
+.menu{padding:4px 12px}
+.row-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left;border-bottom:1px solid var(--line)}
+.menu .row-item:last-child{border-bottom:0}
+.switch{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--brand)}
+.switch.on::after{transform:translateX(18px)}
+.toast{position:fixed;top:74px;left:50%;transform:translate(-50%,-12px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.ad-banner{height:50px;border-radius:12px;background:repeating-linear-gradient(45deg,var(--line),var(--line) 8px,var(--card) 8px,var(--card) 16px);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.card.empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:24px 14px;color:var(--muted)}
+.card.empty svg{width:56px;height:56px;color:var(--brand)}
+.card.empty b{color:var(--ink)}
+.gen{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:8px;text-align:center}
+.gen .art{width:180px;height:180px;border-radius:40px;background:var(--yellow-soft);display:grid;place-items:center;animation:bob 1.2s ease-in-out infinite}
+.gen .art svg{width:70%;height:70%}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.steps{list-style:none;padding:0;margin:0;width:100%;display:flex;flex-direction:column;gap:8px;text-align:left}
+.steps li{padding:10px 14px;border-radius:14px;background:var(--card);color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
+.steps li svg{width:18px;height:18px;flex:none}
+.steps li.on{color:var(--ink);box-shadow:var(--shadow)}
+.steps li.done{color:var(--ok)}
+.pbar{width:100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .8s linear}
+.ad-slot{width:100%;border-radius:16px;border:1px dashed var(--line);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);background:var(--card)}
+.adov{position:fixed;inset:0;background:#120c14;color:#fff;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{text-align:center;padding:12px 6px}
+.stat b{display:block;font-size:18px}
+.ledger-row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.pack{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.amt{font-size:16px;font-weight:800;display:flex;gap:8px;align-items:center}
+.price{font-weight:800;color:var(--brand-strong);white-space:nowrap}
+.profile-card{display:flex;gap:12px;align-items:center}
+.big-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#C9F2DF,#FFC9DE);display:grid;place-items:center;flex:none;border:3px solid var(--card);box-shadow:var(--shadow)}
+.big-av svg{width:44px;height:44px}
+.top[hidden],.pagebar[hidden]{display:none}
+.login{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 6px 8px;text-align:center;flex:1}
+.login-logo{margin-top:8px}
+.login h1{margin:6px 0 0;font-family:Prompt,sans-serif;font-weight:800;font-size:26px;background:linear-gradient(90deg,#FF7A59,#FFB300 40%,#3CC596 70%,#4FA8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login .by{margin-top:-8px;font-size:13px;font-weight:700;color:var(--ink)}
+.login .sub{margin:0;color:var(--muted);font-size:13px;max-width:320px}
+.gbtn{width:100%;min-height:50px;border-radius:16px;border:1.5px solid var(--brand);background:var(--card);color:var(--ink);font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.divider{width:100%;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.stack{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left}
+.link{color:var(--brand-strong);font-weight:700;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="brand" data-act="nav" data-p="home" aria-label="หน้าแรก">
+      <span class="logo" id="logoMark"></span>
+      <span class="wordmark">StickMe</span>
+      <span class="pill">by Monte</span>
+    </button>
+    <button class="coin-pill" id="coinChip" data-act="go" data-p="store" aria-label="ร้านคอยน์"></button>
+    <button class="avatar" data-act="nav" data-p="profile" aria-label="โปรไฟล์"></button>
+  </header>
+  <div class="pagebar" id="pagebar"></div>
+  <main class="content" id="view"></main>
+</div>
+
+<nav class="bottom" id="bottom">
+  <button class="nav-item" data-act="nav" data-p="home"><span data-ic="home"></span><span>หน้าแรก</span></button>
+  <button class="nav-item" data-act="nav" data-p="library"><span data-ic="grid"></span><span>สติกเกอร์</span></button>
+  <button class="nav-plus" data-act="nav" data-p="setup" aria-label="สร้างสติกเกอร์ใหม่"><span data-ic="plus"></span></button>
+  <button class="nav-item" data-act="nav" data-p="store"><span data-ic="bag"></span><span>ร้านคอยน์</span></button>
+  <button class="nav-item" data-act="nav" data-p="profile"><span data-ic="user"></span><span>ฉัน</span></button>
+</nav>
+<div id="sheetRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Seed data (Thai quotes, 5 categories x 16) ---------- */
+const QUOTES={categories:[
+{id:"teasing_friends",name:"สายกวนปั่นเพื่อน",quotes:["เพื่อนรัก...ตังค์หมด","จริงเหรอจ๊ะแม่คุณ","พักก่อน! สติ!","ถามจริง? ไม่ได้โม้?","แรงมากแม่!","อะไรนะครับ ไม่ได้ยิน","มองบนแป๊บ","ขิงเก่งงงง","อย่าหาทำ","สภาพพพพ!","รู้เรื่อง! (มั้ง)","เอาที่สบายใจเลยจ้า","เงียบกริบ...","ว้ายยย ตายแล้ว!","ฝันไปเถอะ!","ปั่นเก่งที่หนึ่ง"]},
+{id:"daily_greetings",name:"ทักทายประจำวัน",quotes:["สวัสดีตอนเช้าจ้า","ตื่นยังเอ่ย?","กินข้าวยังครับ/คะ","สู้ๆ นะคนเก่ง","ขอให้วันนี้ใจดีกับเธอนะ","พักผ่อนบ้างนะ","ฝันดีนะจ๊ะ","เดินทางปลอดภัยนะ","เย้! วันศุกร์แล้ว","คิดถึงจังเลย","ขอบคุณมากๆ นะ","ขอโทษน้าาา","รับทราบครับผม!","โอเคเลย จัดไป!","บ๊ายบาย เจอกันใหม่","เฮงๆ รวยๆ จ้า"]},
+{id:"sweet_lover",name:"สายอ้อนแฟน / คนคุย",quotes:["รออยู่นะ...รู้มั้ย","คิดถึงจนใจเจ็บ","งอนแล้วนะ ง้อด้วย!","รักที่สุดในโลกเลย","หิวแล้ว พาไปกินหน่อย","อย่าดื้อสิคะ/ครับ","กอดหน่อยได้มั้ย","ตอบช้าจังเลยน้า","น่ารักเกินไปแล้ว!","เค้าขอโทษ ดีกันนะ","ยิ้มหน่อยคนเก่ง","เหนื่อยไหมคนดี","อยากเจอหน้าแล้ว","ใจละลายหมดแล้ว","ห้ามหายไปไหนนะ","รักนะ จุ๊บๆ"]},
+{id:"office_worker",name:"มนุษย์เงินเดือน / ชาวออฟฟิศ",quotes:["งานท่วมหัวเลยจ้า","อยากกลับบ้านแล้ว!","เงินเดือนออกยัง?","ขอลาพักร้อนได้มั้ย","ประชุมอีกแล้วเหรอ...","วิญญาณหลุดออกจากร่าง","กาแฟด่วนๆ!","ปั่นงานวนไปค่ะ","รับทราบ เดี๋ยวจัดการให้","ไฟล์อยู่ไหนนะ...","เลิกงานแล้ว เย้!","สิ้นเดือนเหมือนสิ้นใจ","ใจเย็นๆ นะทุกคน","สู้ชีวิต แต่ชีวิตสู้กลับ","ขอเวลาตั้งสติ 5 นาที","พร้อมลุย! (มั้ง)"]},
+{id:"foodie_shopping",name:"สายกิน & สายเปย์",quotes:["ชาบูมั้ยล่ะ?","หมูกระทะเยียวยาทุกสิ่ง","ลดน้ำหนักพรุ่งนี้ละกัน","กินไม่หยุดเลยจ้า","หิวจนตาลายแล้ว","ของมันต้องมี!","เอฟเก่งมากแม่","โอนไว ใจป้ำ","พร้อมเปย์สุดๆ","ช็อตฟีลมาก...ตังค์หมด","เลี้ยงหน่อยจิ","อร่อยจนแสงออกปาก","กาแฟแก้วนึงค่ะ","บุฟเฟต์ต้องเข้าแล้ว","กินคาวไม่กินหวานได้ไง","ทำงานหาเงินไปช้อป!"]}
+]};
+const CATS=QUOTES.categories;
+const CAT_HUE={teasing_friends:"#FFE08A",daily_greetings:"#C9F2DF",sweet_lover:"#FFC9DE",office_worker:"#CFE4FF",foodie_shopping:"#EADFFF"};
+const STYLES=[{id:"big_eyes",name:"การ์ตูนตาโต",hue:"#FFE08A"},{id:"chibi",name:"จิบิ",hue:"#FFC9DE"},{id:"cheeky",name:"ลายเส้นกวนๆ",hue:"#C9F2DF"},{id:"cute3d",name:"3D น่ารัก",hue:"#CFE4FF"}];
+const FONTS=[{id:"noto",name:"Noto Sans Thai",css:'"Noto Sans Thai",sans-serif'},{id:"prompt",name:"Prompt",css:"Prompt,sans-serif"},{id:"mitr",name:"Mitr",css:"Mitr,sans-serif"},{id:"kanit",name:"Kanit",css:"Kanit,sans-serif"}];
+const COLORS=["#FFFFFF","#3B2A3A","#FF6B8B","#FFD23F","#5CD6A0","#6BB8FF"];
+const PACKS=[{c:30,p:10},{c:100,p:29},{c:250,p:69},{c:600,p:149}];
+/* Demo only: codes live in client JS. The real build must validate promo and owner codes on the server (Supabase Edge Function / is_owner flag). */
+const PROMOS={SAVE20:{pct:20},WELCOME10:{pct:10}};
+const OWNER_CODE="MONTEOWNER";
+const promoPrice=p=>S.promoApplied?Math.round(p*(100-PROMOS[S.promoApplied].pct)/100):p;
+const FREE_DAILY=5, COIN_PER=5, AD_REWARD=5, AD_MAX=5, MIN_LINE=8;
+const TITLES={home:"หน้าแรก",library:"สติกเกอร์ของฉัน",setup:"ตั้งค่าสติกเกอร์",generating:"กำลังสร้าง",result:"ผลลัพธ์",store:"ร้านคอยน์ & ภารกิจ",profile:"โปรไฟล์"};
+
+/* ---------- Helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const todayBkk=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const nowTime=()=>new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});
+let uidN=0;const newId=()=>"set"+(++uidN)+Date.now().toString(36);
+
+const ICONS={
+ home:'<path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',
+ grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 9z"/><path d="M12 12v6M9.5 14.5L12 12l2.5 2.5"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ gallery:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5 3-3 5 5"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'
+};
+const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const coin=(s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#FFC93C" stroke="#B7791F" stroke-width="1.5"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#B7791F" stroke-width="1.5"/></svg>`;
+function mascot(hue="#8EE3C0"){
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="16" cy="50" r="9" fill="#FFD9B8" stroke="#3B2A3A" stroke-width="3"/><circle cx="84" cy="50" r="9" fill="#FFD9B8" stroke="#3B2A3A" stroke-width="3"/><path d="M28 30 Q50 -2 72 30 Z" fill="${hue}" stroke="#3B2A3A" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="56" r="34" fill="#FFF7DC" stroke="#3B2A3A" stroke-width="3.5"/><circle cx="37" cy="52" r="4.6" fill="#3B2A3A"/><path d="M56 52 Q63 45 70 52" fill="none" stroke="#3B2A3A" stroke-width="3.5" stroke-linecap="round"/><circle cx="28" cy="64" r="5.5" fill="#FF9AB0" opacity=".9"/><circle cx="72" cy="64" r="5.5" fill="#FF9AB0" opacity=".9"/><path d="M41 66 Q50 78 59 66 Z" fill="#E8622E" stroke="#3B2A3A" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
+function outline(w,c){
+ if(!w) return "none";
+ const a=[];for(let i=0;i<12;i++){const t=i*Math.PI/6;a.push(`${(Math.cos(t)*w).toFixed(2)}px ${(Math.sin(t)*w).toFixed(2)}px 0 ${c}`);}
+ return a.join(",");
+}
+const mk=(text,font="prompt",color="#FFFFFF",stroke=3)=>({text,font,color,stroke,tx:50,ty:82});
+function stickerHTML(st,style){
+ const hue=(STYLES.find(s=>s.id===style)||STYLES[0]).hue;
+ const f=(FONTS.find(x=>x.id===st.font)||FONTS[0]).css;
+ const edge=st.color==="#3B2A3A"?"#FFFFFF":"#3B2A3A";
+ const fs=st.text.length>14?9:11;
+ return `<div class="stk"><div class="face">${mascot(hue)}</div><div class="txt" style="left:${st.tx}%;top:${st.ty}%;font-family:${f};color:${st.color};font-size:${fs}cqw;text-shadow:${outline(st.stroke,edge)}">${esc(st.text)}</div></div>`;
+}
+function seedSets(){
+ return [
+  {id:"s1",name:"ชุดเพื่อนรัก",style:"big_eyes",exported:false,stickers:[mk("เพื่อนรัก...ตังค์หมด","prompt","#FFFFFF"),mk("ขิงเก่งงงง","kanit","#FFFFFF"),mk("แรงมากแม่!","mitr","#FFD23F"),mk("รู้เรื่อง! (มั้ง)","noto","#FFFFFF")]},
+  {id:"s2",name:"ชุดอ้อนแฟน",style:"chibi",exported:true,stickers:["รออยู่นะ...รู้มั้ย","คิดถึงจนใจเจ็บ","งอนแล้วนะ ง้อด้วย!","รักที่สุดในโลกเลย","กอดหน่อยได้มั้ย","น่ารักเกินไปแล้ว!","ใจละลายหมดแล้ว","รักนะ จุ๊บๆ"].map((t,i)=>mk(t,["prompt","kanit","mitr","noto"][i%4],i%3===0?"#FFD23F":"#FFFFFF"))}
+ ];
+}
+
+/* ---------- State ---------- */
+const S={page:"home",stack:[],day:todayBkk(),freeUsed:0,adToday:0,coins:30,ledger:[],sets:[],
+ draft:{photo:null,style:"big_eyes",count:4,mode:"auto",cat:"teasing_friends",custom:[]},
+ err:"",job:null,curSet:null,sel:0,libTab:"all",helpSeen:false,dark:false,owner:false,promoUsed:[],promoApplied:null,promoMsg:"",authed:false,userName:"",userLine:"",lf:{name:"",email:"",pass:""},lErr:"",lMode:"in"};
+function resetDemo(){
+ S.freeUsed=0;S.adToday=0;S.coins=30;S.day=todayBkk();
+ S.ledger=[{t:"รับคอยน์เริ่มต้น (ทดลอง)",d:"+30",at:"เริ่มต้น"}];
+ S.sets=seedSets();S.curSet=null;S.job=null;S.err="";S.owner=false;S.promoUsed=[];S.promoApplied=null;S.promoMsg="";
+ S.draft={photo:null,style:"big_eyes",count:4,mode:"auto",cat:"teasing_friends",custom:[]};
+}
+const freeLeft=()=>Math.max(0,FREE_DAILY-S.freeUsed);
+const costOf=n=>{if(S.owner) return {f:n,coin:0};const f=Math.min(n,freeLeft());return {f,coin:(n-f)*COIN_PER};};
+const curSet=()=>S.sets.find(s=>s.id===S.curSet);
+const totalStickers=()=>S.sets.reduce((a,s)=>a+s.stickers.length,0);
+function ledger(t,d){S.ledger.unshift({t,d,at:nowTime()});}
+
+/* ---------- Shell helpers ---------- */
+function toast(msg){
+ const el=$("#toast");el.textContent=msg;el.classList.add("show");
+ clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2200);
+}
+function openSheet(html){
+ $("#sheetRoot").innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+}
+function closeSheet(){
+ $("#sheetRoot").innerHTML="";
+ if(S.page==="result") render();
+}
+function confirmBox(title,text,label,fn,danger){
+ confirmFn=fn;
+ openSheet(`<div class="grab"></div><h3 class="sh">${title}</h3><p class="muted" style="margin:0">${text}</p><button class="btn ${danger?"danger":""}" data-act="doConfirm">${label}</button><button class="btn ghost" data-act="closeSheet">ยกเลิก</button>`);
+}
+let confirmFn=null;
+function go(p,opt={}){
+ if(!opt.replace && S.page!==p) S.stack.push(S.page);
+ S.page=p;window.scrollTo(0,0);render();
+}
+function back(){S.page=S.stack.pop()||"home";S.err="";window.scrollTo(0,0);render();}
+function checkDay(){
+ const d=todayBkk();
+ if(d!==S.day){S.day=d;S.freeUsed=0;S.adToday=0;toast("เริ่มวันใหม่ สิทธิ์ฟรีกลับมาแล้ว");}
+}
+
+/* ---------- Pages ---------- */
+function emptyBox(title,sub,withBtn){
+ return `<div class="card empty">${ic("image",56)}<b>${title}</b><span class="xs">${sub}</span>${withBtn?'<button class="btn sm" data-act="newSticker">+ สร้างสติกเกอร์ใหม่</button>':""}</div>`;
+}
+function setCard(s){
+ return `<div class="card setrow" role="button" data-act="openSet" data-id="${s.id}">
+  <div class="head"><b>${esc(s.name)}</b><span class="status ${s.exported?"st-done":"st-wait"}">${s.exported?"ส่งออก LINE แล้ว":"ยังไม่ส่งออก"}</span></div>
+  <div class="thumbs">${s.stickers.slice(0,4).map(st=>stickerHTML(st,s.style)).join("")}</div>
+  <div class="xs muted">${s.stickers.length} รูป · แตะเพื่อดูหรือแก้ไข</div>
+ </div>`;
+}
+function renderHome(){
+ const L=freeLeft();
+ return `
+ <section class="card">
+  <div class="row between">
+   <div><div class="muted sm">วันนี้ (เวลาไทย)</div>${S.owner?'<div class="quota">ฟรีตลอด (เจ้าของ)</div>':`<div class="quota money">ฟรี: ${L}/${FREE_DAILY} รูป</div>`}</div>
+   <button class="coin-pill" data-act="go" data-p="store">${coin(18)}<span class="money">${S.coins}</span> คอยน์</button>
+  </div>
+  <div class="quota-bar"><i style="width:${L/FREE_DAILY*100}%"></i></div>
+  <div class="xs muted">รีเซ็ตสิทธิ์ฟรีทุกวัน 00:00 น. · 1 สติกเกอร์ = ${COIN_PER} คอยน์ (เมื่อสิทธิ์ฟรีหมด)</div>
+ </section>
+ <button class="btn big" data-act="newSticker">+ สร้างสติกเกอร์ใหม่</button>
+ <h2 class="sec">เทมเพลตแนวขี้เล่น</h2>
+ <div class="hscroll">${CATS.map(c=>`<div class="tpl" role="button" data-act="tpl" data-cat="${c.id}">${stickerHTML({text:c.quotes[0],font:"prompt",color:"#FFFFFF",stroke:3,tx:50,ty:82},"big_eyes")}<b>${esc(c.name)}</b><span>${esc(c.quotes[1])}</span></div>`).join("")}</div>
+ <h2 class="sec">ชุดล่าสุด</h2>
+ ${S.sets.length?S.sets.slice(0,2).map(setCard).join(""):emptyBox("ยังไม่มีชุดสติกเกอร์","กดสร้างชุดแรกของคุณ",true)}
+ <div class="ad-banner">โฆษณาตัวอย่าง · Banner 320×50</div>`;
+}
+function renderLibrary(){
+ const list=S.sets.filter(s=>S.libTab==="all"||s.exported);
+ return `
+ <div class="seg">
+  <button class="${S.libTab==="all"?"on":""}" data-act="libTab" data-v="all">ทั้งหมด (${S.sets.length})</button>
+  <button class="${S.libTab==="exp"?"on":""}" data-act="libTab" data-v="exp">ส่งออกแล้ว (${S.sets.filter(s=>s.exported).length})</button>
+ </div>
+ ${list.length?list.map(setCard).join(""):emptyBox(S.libTab==="exp"?"ยังไม่มีชุดที่ส่งออก":"ยังไม่มีสติกเกอร์","สร้างชุดแรกแล้วจะมาแสดงที่นี่",true)}`;
+}
+function renderSetup(){
+ const d=S.draft;const cat=CATS.find(c=>c.id===d.cat)||CATS[0];
+ while(d.custom.length<d.count) d.custom.push("");
+ const c=costOf(d.count);
+ const photo=d.photo==="sample"?`<div class="sample">${mascot("#FFC9DE")}</div>`:d.photo?`<img src="${d.photo}" alt="รูปต้นแบบ">`:`${ic("cloud",34)}<b>อัปโหลดรูปต้นแบบ</b><span>แตะเพื่อเลือกจาก Gallery หรือ Camera</span>`;
+ const autoBlock=`
+  <div class="chips">${CATS.map(x=>`<button class="chip ${x.id===cat.id?"on":""}" data-act="cat" data-v="${x.id}">${esc(x.name)}</button>`).join("")}</div>
+  <div class="card"><div class="xs muted" style="margin-bottom:6px">ระบบจะสุ่ม ${d.count} ข้อความจากหมวดนี้ (ตัวอย่าง 4 รายการแรก)</div>
+   <ul class="plist">${cat.quotes.slice(0,Math.min(d.count,4)).map((q,i)=>`<li>${i+1}. ${esc(q)}</li>`).join("")}</ul></div>`;
+ const customBlock=`<div class="section">${d.custom.slice(0,d.count).map((v,i)=>`
+  <label class="xs muted" for="c${i}">รูปที่ ${i+1}</label>
+  <input id="c${i}" class="input ${S.err&&!v.trim()?"err":""}" data-in="custom" data-i="${i}" maxlength="40" placeholder="เช่น สวัสดีตอนเช้า" value="${esc(v)}">`).join("")}</div>`;
+ return `
+ <section class="section">
+  <div class="lbl">1. รูปต้นแบบ</div>
+  <button class="upload" data-act="pick">${photo}</button>
+  <div class="row gap8 wrap"><button class="chip" data-act="sample">ใช้รูปตัวอย่าง</button>${d.photo?'<button class="chip" data-act="clearPhoto">ลบรูป</button>':""}</div>
+ </section>
+ <section class="section">
+  <div class="lbl">2. สไตล์ลายเส้น</div>
+  <div class="stylegrid">${STYLES.map(s=>`<button class="stylebtn ${d.style===s.id?"on":""}" data-act="style" data-v="${s.id}"><span class="dot" style="background:${s.hue}"></span>${s.name}</button>`).join("")}</div>
+ </section>
+ <section class="section">
+  <div class="lbl">3. จำนวนสติกเกอร์</div>
+  <div class="seg">${[1,4,8,16].map(n=>`<button class="${d.count===n?"on":""}" data-act="count" data-v="${n}">${n} รูป</button>`).join("")}</div>
+ </section>
+ <section class="section">
+  <div class="lbl">4. รูปแบบข้อความ</div>
+  <div class="seg"><button class="${d.mode==="auto"?"on":""}" data-act="mode" data-v="auto">อัตโนมัติ</button><button class="${d.mode==="custom"?"on":""}" data-act="mode" data-v="custom">กำหนดเอง</button></div>
+  ${d.mode==="auto"?autoBlock:customBlock}
+ </section>
+ ${S.err?`<div class="err-msg">${esc(S.err)}</div>`:""}
+ <section class="card section">
+  <div class="row between"><span>ใช้สิทธิ์ฟรี</span><b class="money">${c.f} รูป</b></div>
+  <div class="row between"><span>ใช้คอยน์</span><b class="money">${c.coin} คอยน์</b></div>
+  <div class="xs muted">คอยน์คงเหลือ ${S.coins}</div>
+  <button class="btn" data-act="confirmGen">${c.coin>S.coins?"คอยน์ไม่พอ · ไปร้านคอยน์":`สร้างเลย (${c.coin?`ใช้ ${c.coin} คอยน์`:`ใช้สิทธิ์ฟรี ${c.f} รูป`})`}</button>
+ </section>
+ <input type="file" id="file" accept="image/*" hidden>
+ <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>`;
+}
+function renderGenerating(){
+ const j=S.job||{n:0,style:"big_eyes"};
+ const hue=(STYLES.find(s=>s.id===j.style)||STYLES[0]).hue;
+ return `<div class="gen">
+  <div class="art">${mascot(hue)}</div>
+  <h2 style="margin:0;font-size:19px">กำลังสร้าง ${j.n} สติกเกอร์</h2>
+  <div class="sm muted">AI กำลังเปลี่ยนรูปของคุณเป็นคาแรคเตอร์ (ตัวอย่าง)</div>
+  <ol class="steps" id="steps">
+   <li class="on">${ic("sparkle",18)} วิเคราะห์รูปต้นแบบ</li>
+   <li>${ic("sparkle",18)} สร้างคาแรคเตอร์ด้วย AI</li>
+   <li>${ic("sparkle",18)} ตัดพื้นหลังให้โปร่งใส</li>
+  </ol>
+  <div class="pbar"><i id="gbar"></i></div>
+  <div class="ad-slot" id="adSlot"><span>โฆษณาคั่นระหว่างรอ (ตัวอย่าง)</span><button class="btn sm ghost" id="adClose" data-act="closeAd" disabled>ปิดโฆษณา</button></div>
+ </div>`;
+}
+function renderResult(){
+ const set=curSet();
+ if(!set) return emptyBox("ไม่พบชุดนี้","กลับไปเลือกชุดใหม่",false);
+ const n=set.stickers.length;const canLine=n>=MIN_LINE;
+ return `
+ <p class="sm muted" style="margin:0">แตะที่รูปเพื่อแก้ไขข้อความ ฟอนต์ สี และขอบ · ลากข้อความบนรูปเพื่อย้ายตำแหน่ง</p>
+ <div class="grid-res ${n>=8?"c4":"c2"}">${set.stickers.map((st,i)=>`<div class="cell" role="button" data-act="edit" data-i="${i}"><span class="idx">${i+1}</span>${stickerHTML(st,set.style)}</div>`).join("")}</div>
+ <div class="section">
+  <div class="row between"><b>${esc(set.name)}</b><span class="status ${set.exported?"st-done":"st-wait"}">${set.exported?"ส่งออก LINE แล้ว":"ยังไม่ส่งออก"}</span></div>
+  <button class="btn" data-act="savePng">บันทึกทั้งหมดเป็น PNG 512×512 (พื้นหลังโปร่งใส)</button>
+  <button class="btn ghost" data-act="exportLine" ${canLine?"":"disabled"}>ส่งออกชุด LINE Creators (.ZIP)</button>
+  ${canLine?"":`<div class="xs muted">ต้องมีอย่างน้อย ${MIN_LINE} รูปก่อนส่งออก LINE (กติกาในต้นแบบนี้)</div>`}
+ </div>`;
+}
+function renderStore(){
+ const left=Math.max(0,AD_MAX-S.adToday);
+ return `
+ <section class="card row between">
+  <div><div class="muted sm">คอยน์คงเหลือ</div><div class="quota money row gap8">${coin(26)}${S.coins}</div></div>
+  <div class="xs muted" style="text-align:right">1 สติกเกอร์ = ${COIN_PER} คอยน์</div>
+ </section>
+ <h2 class="sec">ภารกิจรับคอยน์ฟรี</h2>
+ <section class="card section" style="gap:8px">
+  <div class="row gap8">${ic("sparkle",22)}<div style="flex:1"><b>ดูโฆษณารับ ${AD_REWARD} คอยน์</b><div class="xs muted">วันนี้ดูแล้ว ${S.adToday}/${AD_MAX} ครั้ง · ตรวจผลฝั่งเซิร์ฟเวอร์ (จำลอง)</div></div></div>
+  <div class="quota-bar"><i style="width:${S.adToday/AD_MAX*100}%"></i></div>
+  <button class="btn" data-act="watchAd" ${left?"":"disabled"}>${left?"ดูโฆษณารับคอยน์":"ครบ 5 ครั้งแล้ววันนี้"}</button>
+ </section>
+ <h2 class="sec">โค้ดส่วนลด</h2>
+ <section class="card section" style="gap:8px">
+  <div class="row gap8"><input id="promo" class="input" style="flex:1;min-width:0" placeholder="ใส่โค้ด เช่น SAVE20" maxlength="20"><button class="btn sm" data-act="applyPromo">ใช้โค้ด</button></div>
+  <div class="xs muted">${esc(S.promoMsg||"โค้ดลดราคาใช้ได้ครั้งเดียวต่อบัญชี ใช้กับการซื้อแพ็กเกจครั้งถัดไป")}</div>
+ </section>
+ <h2 class="sec">แพ็กเกจเติมคอยน์</h2>
+ ${PACKS.map(p=>`<section class="card pack"><div class="amt">${coin(22)}${p.c} คอยน์</div><div class="row gap8"><span class="price">${promoPrice(p.p)} บาท</span>${S.promoApplied?` <span class="xs muted"><s>${p.p}</s></span>`:""}<button class="btn sm" data-act="buy" data-c="${p.c}" data-p="${p.p}">ซื้อ</button></div></section>`).join("")}
+ <p class="xs muted" style="margin:0">ทดลองในต้นแบบ: ไม่มีการตัดเงินจริง การชำระเงินจริงจะใช้ Google Play Billing และ Apple IAP ในขั้นพัฒนาจริง</p>`;
+}
+function menuRow(icon,title,cap,act,v="",danger=false){
+ return `<button class="row-item" data-act="${act}" data-v="${v}"><span class="ico" style="${danger?"background:var(--pink-soft);color:var(--danger)":""}">${ic(icon,20)}</span><span style="flex:1;min-width:0"><b style="display:block">${title}</b><span class="xs muted">${cap}</span></span>${ic("chev",18)}</button>`;
+}
+function renderProfile(){
+ return `
+ <section class="card profile-card"><div class="big-av">${mascot("#8EE3C0")}</div><div style="flex:1;min-width:0"><b style="font-size:17px">${esc(S.userName)}</b><div class="xs muted">${esc(S.userLine)}</div></div></section>
+ <section class="stats">
+  <div class="card stat"><b class="money">${S.sets.length}</b><span class="xs muted">ชุด</span></div>
+  <div class="card stat"><b class="money">${totalStickers()}</b><span class="xs muted">สติกเกอร์</span></div>
+  <div class="card stat"><b class="money">${S.coins}</b><span class="xs muted">คอยน์</span></div>
+ </section>
+ <div class="menu-group"><h3>บัญชีและคอยน์</h3><div class="card menu">
+  ${menuRow("receipt","ประวัติคอยน์","ดูรายการเติม ใช้ และรับคอยน์","ledger")}
+  ${S.owner?menuRow("sun","ออกจากโหมดเจ้าของ","กลับไปใช้สิทธิ์ฟรีปกติ","ownerOff"):""}
+  ${menuRow("link","ผูกบัญชี Google","ย้ายข้อมูลไปเครื่องใหม่ได้","linkAcc","Google")}
+  ${menuRow("link","ผูกบัญชี Apple","สำหรับผู้ใช้ iOS","linkAcc","Apple")}
+  ${menuRow("link","ออกจากระบบ","กลับไปหน้าเข้าสู่ระบบ","confirmLogout","",true)}
+ </div></div>
+ <div class="menu-group"><h3>ตั้งค่า</h3><div class="card menu">
+  <button class="row-item" data-act="theme"><span class="ico">${ic("sun",20)}</span><span style="flex:1"><b style="display:block">โหมดมืด</b><span class="xs muted">สลับธีมของแอป</span></span><span class="switch ${S.dark?"on":""}"></span></button>
+  ${menuRow("help","คำแนะนำการใช้งานต้นแบบ","ข้อมูลทดลองและวิธีรีเซ็ต","help")}
+ </div></div>
+ <div class="menu-group"><h3>ข้อมูล (ระวัง)</h3><div class="card menu">
+  ${menuRow("trash","ลบสติกเกอร์ทั้งหมด","ลบทุกชุดในแกลเลอรี","confirmClear","",true)}
+  ${menuRow("refresh","รีเซ็ตต้นแบบ","กลับไปเป็นข้อมูลตั้งต้น","confirmReset","",true)}
+ </div></div>
+ <p class="xs muted" style="text-align:center">StickMe by Monte · V.0.04.00 · ข้อมูลทดลองทั้งหมด</p>`;
+}
+
+/* ---------- Actions: generate flow ---------- */
+function confirmGen(){
+ const d=S.draft;S.err="";
+ if(!d.photo){S.err="กรุณาอัปโหลดรูปต้นแบบก่อน";render();return;}
+ let texts;
+ if(d.mode==="auto"){
+  const cat=CATS.find(c=>c.id===d.cat)||CATS[0];const pool=shuffle([...cat.quotes]);
+  texts=Array.from({length:d.count},(_,i)=>pool[i%pool.length]);
+ }else{
+  const bad=d.custom.slice(0,d.count).findIndex(v=>!v.trim());
+  if(bad>=0){S.err=`กรอกข้อความรูปที่ ${bad+1} ก่อน`;render();return;}
+  texts=d.custom.slice(0,d.count).map(v=>v.trim());
+ }
+ const c=costOf(d.count);
+ if(c.coin>S.coins){toast(`คอยน์ไม่พอ ต้องใช้ ${c.coin} คอยน์`);go("store");return;}
+ S.job={texts,f:c.f,coin:c.coin,style:d.style,n:d.count};
+ go("generating",{replace:true});
+ startGen();
+}
+let genTimers=[];
+function setStep(i){
+ $$("#steps li").forEach((li,j)=>{li.classList.toggle("done",j<i);li.classList.toggle("on",j===i);});
+}
+function startGen(){
+ genTimers.forEach(clearTimeout);genTimers=[];
+ genTimers.push(setTimeout(()=>{const b=$("#gbar");if(b)b.style.width="100%";},50));
+ [0,1,2].forEach(i=>genTimers.push(setTimeout(()=>setStep(i),i*900)));
+ genTimers.push(setTimeout(()=>{const x=$("#adClose");if(x)x.disabled=false;},1500));
+ genTimers.push(setTimeout(finishGen,2800));
+}
+function finishGen(){
+ const j=S.job;if(!j) return;
+ S.freeUsed+=j.f;S.coins-=j.coin;
+ if(j.f) ledger(`ใช้สิทธิ์ฟรี ${j.f} รูป`,"ฟรี");
+ if(j.coin) ledger(`สร้างสติกเกอร์ ${j.coin/COIN_PER} รูป`,`-${j.coin}`);
+ const set={id:newId(),name:`ชุดใหม่ ${S.sets.length+1}`,style:j.style,exported:false,stickers:j.texts.map(t=>mk(t))};
+ S.sets.unshift(set);S.curSet=set.id;S.job=null;
+ toast("สร้างสติกเกอร์เสร็จแล้ว");
+ go("result",{replace:true});
+}
+
+/* ---------- Actions: editor ---------- */
+function openEditor(i){
+ S.sel=i;const set=curSet();const st=set.stickers[i];
+ openSheet(`<div class="grab"></div>
+ <h3 class="sh">แก้ไขสติกเกอร์ ${i+1}</h3>
+ <div class="eprev" id="ePrev">${stickerHTML(st,set.style)}</div>
+ <div class="hint">ลากข้อความบนรูปเพื่อย้ายตำแหน่ง</div>
+ <div class="row between"><label class="lbl" for="etext" style="margin:0">ข้อความ</label><span class="xs muted" id="ecnt">${st.text.length}/40</span></div>
+ <input id="etext" class="input" data-in="etext" maxlength="40" value="${esc(st.text)}">
+ <div class="lbl">ฟอนต์ภาษาไทย</div>
+ <div class="chips">${FONTS.map(f=>`<button class="chip ${st.font===f.id?"on":""}" data-act="font" data-v="${f.id}" style="font-family:${f.css}">${f.name}</button>`).join("")}</div>
+ <div class="lbl">สีตัวอักษร</div>
+ <div class="swatches">${COLORS.map(c=>`<button class="sw ${st.color===c?"on":""}" data-act="color" data-v="${c}" style="background:${c}" aria-label="สี ${c}"></button>`).join("")}</div>
+ <div class="row between"><label class="lbl" for="estroke" style="margin:0">ขนาดขอบขาว (Stroke)</label><span class="xs muted" id="sval">${st.stroke}</span></div>
+ <input id="estroke" class="range" type="range" min="0" max="6" step="1" value="${st.stroke}" data-in="stroke">
+ <button class="btn" data-act="savePng">บันทึก PNG 512×512 (พื้นหลังโปร่งใส)</button>
+ <button class="btn ghost" data-act="closeSheet">เสร็จ</button>`);
+}
+let drag=false;
+function moveText(e){
+ const box=$("#ePrev .stk");if(!box||!curSet()) return;
+ const r=box.getBoundingClientRect();const st=curSet().stickers[S.sel];
+ st.tx=clamp(Math.round((e.clientX-r.left)/r.width*100),10,90);
+ st.ty=clamp(Math.round((e.clientY-r.top)/r.height*100),10,94);
+ const t=$("#ePrev .txt");if(t){t.style.left=st.tx+"%";t.style.top=st.ty+"%";}
+}
+document.addEventListener("pointerdown",e=>{if(e.target.closest("#ePrev .stk")){drag=true;moveText(e);}});
+document.addEventListener("pointermove",e=>{if(drag) moveText(e);});
+document.addEventListener("pointerup",()=>{drag=false;});
+document.addEventListener("pointercancel",()=>{drag=false;});
+
+function exportLine(){
+ const set=curSet();if(!set||set.stickers.length<MIN_LINE) return;
+ openSheet(`<div class="grab"></div><h3 class="sh">ส่งออกชุด LINE Creators</h3>
+ <ul class="plist"><li>จำนวน ${set.stickers.length} รูป (ตรงกติกาตัวอย่าง)</li><li>ย่อทุกรูปไม่เกิน 370×320 px อัตโนมัติ</li><li>สร้างรูป Main 240×240 px และ Tab 96×74 px</li><li>บีบอัดเป็นไฟล์ .ZIP พร้อมอัปโหลด</li></ul>
+ <button class="btn" data-act="zipNow">สร้างไฟล์ .ZIP (จำลอง)</button>
+ <button class="btn ghost" data-act="openLine">เปิดหน้าอัปโหลด LINE Creators (In-App Browser)</button>
+ <button class="btn ghost" data-act="closeSheet">ปิด</button>`);
+}
+function watchAd(){
+ if(S.adToday>=AD_MAX) return;
+ $("#sheetRoot").innerHTML=`<div class="adov" role="dialog" aria-label="โฆษณาตัวอย่าง"><div>${ic("sparkle",48)}</div><b>โฆษณาตัวอย่าง (จำลอง)</b><span class="xs">รับคอยน์เมื่อดูจบ</span><div class="pbar" style="width:200px"><i id="adBar"></i></div></div>`;
+ setTimeout(()=>{const b=$("#adBar");if(b){b.style.transition="width 2s linear";b.style.width="100%";}},50);
+ setTimeout(()=>{
+  $("#sheetRoot").innerHTML="";S.adToday++;S.coins+=AD_REWARD;
+  ledger("ดูโฆษณารับคอยน์",`+${AD_REWARD}`);
+  toast(`ได้รับ ${AD_REWARD} คอยน์`);render();
+ },2100);
+}
+function openLedger(){
+ openSheet(`<div class="grab"></div><h3 class="sh">ประวัติคอยน์</h3><div class="xs muted">บันทึกทุกธุรกรรมในต้นแบบ (จำลองแบบ Coin Ledger)</div>
+ ${S.ledger.length?S.ledger.map(l=>`<div class="ledger-row"><div><b>${esc(l.t)}</b><div class="xs muted">${esc(l.at)}</div></div><b class="money" style="color:${l.d.startsWith("-")?"var(--danger)":"var(--ok)"}">${esc(l.d)}</b></div>`).join(""):'<div class="card empty">ยังไม่มีรายการ</div>'}
+ <button class="btn ghost" data-act="closeSheet">ปิด</button>`);
+}
+function openHelp(){
+ S.helpSeen=true;
+ openSheet(`<div class="grab"></div><h3 class="sh">อ่านก่อนทดลอง</h3>
+ <ul class="plist"><li>ข้อมูลทั้งหมดเป็นข้อมูลทดลอง ไม่มีการเชื่อมต่อฐานข้อมูล AI หรือระบบชำระเงินจริง</li><li>ลองสร้างสติกเกอร์: กด + สร้าง แล้วอัปโหลดรูป (หรือกด “ใช้รูปตัวอย่าง”) เลือกจำนวนและข้อความ แล้วกดสร้าง</li><li>สิทธิ์ฟรี 5 รูปต่อวัน เมื่อหมดแล้วจะหักคอยน์ 5 คอยน์ต่อรูป</li><li>ลองดูโฆษณารับคอยน์ หรือซื้อแพ็กเกจในแท็บร้านคอยน์ (จำลอง ไม่มีการตัดเงิน)</li><li>รีเซ็ตข้อมูลทดลองได้ที่ ฉัน แล้วกดรีเซ็ตต้นแบบ</li></ul>
+ <button class="btn" data-act="closeSheet">เข้าใจแล้ว</button>`);
+}
+
+
+/* ---------- Login (StickMe) ---------- */
+const GOOGLE_G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.6 2.3-7.7 2.3-6.3 0-11.7-4.2-13.6-10l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+function renderLogin(){
+ const signup=S.lMode==="up";const lf=S.lf;
+ return `
+ <section class="login">
+  <div class="login-logo"><span class="logo" style="width:104px;height:104px;border-radius:30%">${mascot("#8EE3C0")}</span></div>
+  <h1>StickMe</h1>
+  <div class="by">by Monte</div>
+  <p class="sub">เปลี่ยนหน้าคุณ ให้ป่วนทุกแชท! เข้าสู่ระบบครั้งแรกครั้งเดียว แล้วเปิดแอปได้เลย</p>
+  <button class="gbtn" data-act="loginGoogle">${GOOGLE_G}<span>เข้าสู่ระบบด้วย Google</span></button>
+  <div class="divider">หรือใช้อีเมล</div>
+  <div class="stack">
+   ${signup?`<input class="input" data-in="lf" data-k="name" placeholder="ชื่อที่ใช้แสดง" maxlength="30" value="${esc(lf.name)}">`:""}
+   <input class="input" data-in="lf" data-k="email" type="text" placeholder="user" autocomplete="username" value="${esc(lf.email)}">
+   <input class="input" data-in="lf" data-k="pass" type="password" placeholder="Password" autocomplete="${signup?"new-password":"current-password"}" value="${esc(lf.pass)}">
+   ${S.lErr?`<div class="err-msg">${esc(S.lErr)}</div>`:""}
+   <button class="btn" data-act="loginSubmit">${signup?"สมัครสมาชิก":"เข้าสู่ระบบ"}</button>
+   ${signup?"":'<div class="xs muted" style="text-align:center">บัญชีทดลอง: user admin · password admin123</div>'}
+  </div>
+  <button class="link" data-act="loginToggle">${signup?"มีบัญชีแล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครใหม่"}</button>
+  <p class="xs muted" style="margin:0">การเข้าสู่ระบบครั้งแรกต้องต่ออินเทอร์เน็ต · <u data-act="privacy" style="cursor:pointer">นโยบายความเป็นส่วนตัว</u></p>
+  <div class="xs muted">V.0.04.00</div>
+ </section>`;
+}
+function loginAs(name,line){
+ S.authed=true;S.userName=name;S.userLine=line;S.lErr="";S.lf.pass="";S.stack=[];S.page="home";
+ toast(`ยินดีต้อนรับ ${name}`);
+ render();
+ if(!S.helpSeen) openHelp();
+}
+
+/* ---------- Action table ---------- */
+const ACT={
+ nav:d=>{S.stack=[];S.page=d.p;S.err="";window.scrollTo(0,0);render();},
+ go:d=>go(d.p),
+ back:()=>back(),
+ newSticker:()=>{S.err="";S.stack=S.page==="home"?[]:S.stack;go("setup");},
+ tpl:d=>{S.draft.cat=d.cat;S.draft.mode="auto";S.err="";go("setup");},
+ style:d=>{S.draft.style=d.v;render();},
+ count:d=>{S.draft.count=+d.v;S.err="";render();},
+ mode:d=>{S.draft.mode=d.v;S.err="";render();},
+ cat:d=>{S.draft.cat=d.v;render();},
+ pick:()=>openSheet(`<div class="grab"></div><h3 class="sh">เลือกรูปต้นแบบ</h3>
+   <button class="btn" data-act="pickGallery">${ic("gallery",20)} เลือกจาก Gallery</button>
+   <button class="btn ghost" data-act="pickCam">${ic("camera",20)} ถ่ายรูป</button>
+   <button class="btn ghost" data-act="closeSheet">ยกเลิก</button>`),
+ pickGallery:()=>{closeSheet();$("#file").click();},
+ pickCam:()=>{closeSheet();$("#fileCam").click();},
+ sample:()=>{S.draft.photo="sample";S.err="";render();},
+ clearPhoto:()=>{S.draft.photo=null;render();},
+ confirmGen:()=>confirmGen(),
+ closeAd:()=>{const x=$("#adSlot");if(x)x.remove();},
+ libTab:d=>{S.libTab=d.v;render();},
+ openSet:d=>{S.curSet=d.id;go("result");},
+ edit:d=>openEditor(+d.i),
+ font:d=>{curSet().stickers[S.sel].font=d.v;openEditor(S.sel);},
+ color:d=>{curSet().stickers[S.sel].color=d.v;openEditor(S.sel);},
+ savePng:()=>toast("บันทึก PNG 512×512 ลงแกลเลอรี (จำลอง)"),
+ exportLine:()=>exportLine(),
+ zipNow:()=>{curSet().exported=true;closeSheet();render();toast("สร้างไฟล์ .ZIP แล้ว (จำลอง)");},
+ openLine:()=>toast("เปิด In-App Browser (จำลอง) — ยังไม่เชื่อมต่อจริง"),
+ closeSheet:()=>closeSheet(),
+ scrim:(d,e,el)=>{if(e.target===el) closeSheet();},
+ watchAd:()=>watchAd(),
+ buy:d=>{const c=+d.c,p=+d.p;openSheet(`<div class="grab"></div><h3 class="sh">ยืนยันการซื้อ</h3><p style="margin:0">${c} คอยน์ · ${promoPrice(p)} บาท${S.promoApplied?` <span class="xs muted"><s>${p} บาท</s></span>`:""}</p><p class="xs muted" style="margin:0">จำลองการชำระเงิน ไม่มีการตัดเงินจริง</p><button class="btn" data-act="doBuy" data-c="${c}">ยืนยัน (จำลอง)</button><button class="btn ghost" data-act="closeSheet">ยกเลิก</button>`);},
+ doBuy:d=>{const c=+d.c;const pp=promoPrice(+d.p);S.coins+=c;ledger(`เติมคอยน์ ${c} (จำลอง${S.promoApplied?` · โค้ด ${S.promoApplied}`:""})`,`+${c}`);if(S.promoApplied){S.promoUsed.push(S.promoApplied);S.promoApplied=null;S.promoMsg="";}closeSheet();render();toast(`เติม ${c} คอยน์ ราคา ${pp} บาทแล้ว`);},
+ applyPromo:()=>{
+  const raw=(($("#promo")||{}).value||"").trim().toUpperCase();
+  if(!raw){S.promoMsg="กรอกโค้ดก่อน";render();return;}
+  if(raw===OWNER_CODE){S.owner=true;S.promoMsg="เปิดโหมดเจ้าของแล้ว สร้างสติกเกอร์ฟรีตลอด";toast("เปิดโหมดเจ้าของแล้ว");render();return;}
+  const P=PROMOS[raw];
+  if(!P){S.promoMsg="ไม่พบโค้ดนี้ ลองตรวจตัวอักษรอีกครั้ง";render();return;}
+  if(S.promoUsed.includes(raw)){S.promoMsg=`โค้ด ${raw} ใช้ไปแล้วในบัญชีนี้`;render();return;}
+  S.promoApplied=raw;S.promoMsg=`ใช้โค้ด ${raw} แล้ว ลด ${P.pct}% ในการซื้อครั้งถัดไป`;toast("ใช้โค้ดสำเร็จ");render();
+ },
+ ownerOff:()=>{S.owner=false;toast("ออกจากโหมดเจ้าของแล้ว");render();},
+ ledger:()=>openLedger(),
+ help:()=>openHelp(),
+ theme:()=>{S.dark=!S.dark;document.documentElement.dataset.theme=S.dark?"dark":"light";render();},
+ linkAcc:d=>toast(`ผูกบัญชี ${d.v} (จำลอง) — ยังไม่เชื่อมต่อจริง`),
+ confirmClear:()=>confirmBox("ลบสติกเกอร์ทั้งหมด?","ทุกชุดในแกลเลอรีจะถูกลบในต้นแบบนี้ กดรีเซ็ตต้นแบบเพื่อกลับมาได้",
+   "ลบทั้งหมด",()=>{S.sets=[];S.curSet=null;toast("ลบทั้งหมดแล้ว");go("library",{replace:true});},true),
+ confirmReset:()=>confirmBox("รีเซ็ตต้นแบบ?","กลับไปเป็นข้อมูลตั้งต้น คือคอยน์ 30 และชุดตัวอย่าง 2 ชุด",
+   "รีเซ็ต",()=>{resetDemo();S.page="home";S.stack=[];toast("รีเซ็ตข้อมูลทดลองแล้ว");render();}),
+ loginToggle:()=>{S.lMode=S.lMode==="in"?"up":"in";S.lErr="";render();},
+ loginSubmit:()=>{
+  const f=S.lf;const signup=S.lMode==="up";const user=f.email.trim();
+  if(signup){
+   if(!f.name.trim()){S.lErr="กรอกชื่อที่ใช้แสดง";render();return;}
+   if(!user){S.lErr="กรอก user";render();return;}
+   if(f.pass.length<8){S.lErr="รหัสผ่านอย่างน้อย 8 ตัวอักษร";render();return;}
+   loginAs(f.name.trim(),"บัญชีใหม่ · "+user);
+   return;
+  }
+  if(user!=="admin"||f.pass!=="admin123"){S.lErr="user หรือ password ไม่ถูกต้อง";render();return;}
+  loginAs("admin","บัญชีทดลอง · admin");
+ },
+ loginGoogle:()=>loginAs("ผู้ใช้ Google","Google (จำลอง)"),
+ privacy:()=>toast("นโยบายความเป็นส่วนตัว (ตัวอย่าง) ยังไม่มีเนื้อหาจริง"),
+ confirmLogout:()=>confirmBox("ออกจากระบบ?","กลับไปหน้าเข้าสู่ระบบ ข้อมูลทดลองในต้นแบบยังอยู่ครบ",
+   "ออกจากระบบ",()=>{S.authed=false;S.lf={name:"",email:"",pass:""};S.lErr="";S.page="login";S.stack=[];toast("ออกจากระบบแล้ว");render();},true),
+ doConfirm:()=>{const f=confirmFn;confirmFn=null;closeSheet();if(f) f();}
+};
+const INP={lf:el=>{S.lf[el.dataset.k]=el.value;},
+ custom:el=>{S.draft.custom[+el.dataset.i]=el.value;},
+ etext:el=>{
+  const set=curSet();const st=set.stickers[S.sel];st.text=el.value;
+  $("#ePrev").innerHTML=stickerHTML(st,set.style);$("#ecnt").textContent=`${el.value.length}/40`;
+ },
+ stroke:el=>{
+  const set=curSet();const st=set.stickers[S.sel];st.stroke=+el.value;
+  $("#sval").textContent=el.value;$("#ePrev").innerHTML=stickerHTML(st,set.style);
+ }
+};
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-act]");if(!el||el.disabled) return;
+ const fn=ACT[el.dataset.act];if(fn) fn(el.dataset,e,el);
+});
+document.addEventListener("input",e=>{
+ const el=e.target.closest("[data-in]");if(el&&INP[el.dataset.in]) INP[el.dataset.in](el);
+});
+document.addEventListener("change",e=>{
+ const t=e.target;if(!(t.id==="file"||t.id==="fileCam")) return;
+ const f=t.files&&t.files[0];if(!f) return;
+ const r=new FileReader();
+ r.onload=()=>{S.draft.photo=r.result;S.err="";render();};
+ r.readAsDataURL(f);
+});
+
+/* ---------- Render ---------- */
+function pageBar(){
+ const canBack=["setup","result","store"].includes(S.page);
+ const t=S.page==="result"&&curSet()?curSet().name:TITLES[S.page];
+ return `${canBack?`<button class="chip" data-act="back" aria-label="ย้อนกลับ"><span style="display:inline-flex;transform:rotate(180deg)">${ic("chev",16)}</span> กลับ</button>`:""}<span class="ttl">${esc(t)}</span>`;
+}
+function render(){
+ checkDay();
+ if(!S.authed) S.page="login";
+ const views={login:renderLogin,home:renderHome,library:renderLibrary,setup:renderSetup,generating:renderGenerating,result:renderResult,store:renderStore,profile:renderProfile};
+ $("#view").innerHTML=(views[S.page]||renderHome)();
+ $("#pagebar").innerHTML=pageBar();
+ $("#coinChip").innerHTML=`${coin(18)}<span class="money">${S.coins}</span>`;
+ $(".top").hidden=(S.page==="login");
+ $("#pagebar").hidden=(S.page==="login");
+ $("#bottom").hidden=(S.page==="login"||S.page==="generating"||S.page==="result");
+ $$(".nav-item").forEach(b=>b.classList.toggle("on",b.dataset.p===S.page));
+}
+function init(){
+ S.dark=matchMedia("(prefers-color-scheme: dark)").matches;
+ document.documentElement.dataset.theme=S.dark?"dark":"light";
+ $("#logoMark").innerHTML=mascot("#8EE3C0");
+ document.querySelector(".avatar").innerHTML=ic("user",20);
+ $$("[data-ic]").forEach(el=>el.innerHTML=ic(el.dataset.ic,24));
+ resetDemo();
+ S.page="login";
+ render();
+ 
+}
+init();
+</script>
+</body>
+</html>
