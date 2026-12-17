@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>StickMe by Monte · V.0.05.00</title>
+<title>StickMe by Monte · V.0.06.00</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Mitr:wght@500;700&family=Noto+Sans+Thai:wght@400;600;700;800&family=Prompt:wght@600;800&display=swap" rel="stylesheet">
@@ -93,6 +93,7 @@ h2.sec{font-size:17px;margin:4px 0 -4px}
 .stk .txt{position:absolute;transform:translate(-50%,-50%);width:94%;text-align:center;font-weight:800;line-height:1.15;word-break:break-word;pointer-events:none}
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .thumbs .stk,.tpl .stk{border-radius:12px}
+.thumbs .txt{font-size:8cqw!important;line-height:1.1}
 .setrow{display:flex;flex-direction:column;gap:10px;cursor:pointer}
 .setrow .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .status{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
@@ -294,10 +295,19 @@ function seedSets(){
  ];
 }
 
+/* ---------- Community (demo, fake authors) ---------- */
+const cset=(id,name,author,likes,style,texts,extra={})=>({id,name,author,likes,style,shared:true,kind:extra.kind||"static",
+ stickers:texts.map((t,i)=>({...mk(t,["prompt","kanit","mitr","noto"][i%4],i%3===0?"#FFD23F":"#FFFFFF"),motion:extra.kind==="anim"?extra.motion:null,frames:extra.kind==="anim"?extra.frames:null}))});
+const COMMUNITY=[
+ cset("c1","แมวอ้วนขี้งอน","มิ้นท์_ขนมจีน",128,"chibi",["งอนแล้วนะ!","ขอขนมหน่อย","หิวจัง...","นอนก่อนนะ","ไม่ได้ยินอะ","อ้วนไม่ใช่ปัญหา","แมวไม่ตอบ","บายยย"]),
+ cset("c2","จันทร์ยังไม่หมดแรง","บอสเกาเหลา",76,"cheeky",["จันทร์อีกแล้ว","ลาหยุดได้ไหม","กาแฟ...ขอ 3 แก้ว","เดี๋ยวค่อยทำ","ประชุมนัดด่วน?","เลิกงานแล้วจ้า","ขอนั่งเฉยๆ","พรุ่งนี้ค่อยว่ากัน"]),
+ cset("c3","รักสุดขั้วเคลื่อนไหว","นุ่นลูกแก้ว",204,"big_eyes",["ใจสั่นทุกครั้ง","คิดถึงจนสั่น","กอดแน่นๆ","รักหมดใจ","รักที่สุดในโลก","ใจละลาย","อยู่ด้วยกันนะ","จุ๊บ"],{kind:"anim",motion:"shake",frames:10})
+];
+
 /* ---------- State ---------- */
 const S={page:"home",stack:[],day:todayBkk(),freeUsed:0,adToday:0,coins:30,ledger:[],sets:[],
  draft:{photo:null,style:"big_eyes",count:4,mode:"auto",cat:"teasing_friends",custom:[],kind:"static",motion:"bob",frames:10},
- err:"",job:null,curSet:null,sel:0,libTab:"all",helpSeen:false,dark:false,owner:false,promoUsed:[],promoApplied:null,promoMsg:"",authed:false,userName:"",userLine:"",lf:{name:"",email:"",pass:""},lErr:"",lMode:"in"};
+ err:"",job:null,curSet:null,sel:0,libTab:"all",libMode:"mine",helpSeen:false,dark:false,owner:false,promoUsed:[],promoApplied:null,promoMsg:"",authed:false,userName:"",userLine:"",lf:{name:"",email:"",pass:""},lErr:"",lMode:"in"};
 function resetDemo(){
  S.freeUsed=0;S.adToday=0;S.coins=30;S.day=todayBkk();
  S.ledger=[{t:"รับคอยน์เริ่มต้น (ทดลอง)",d:"+30",at:"เริ่มต้น"}];
@@ -383,8 +393,16 @@ function renderHome(){
  <div class="ad-banner">โฆษณาตัวอย่าง · Banner 320×50</div>`;
 }
 function renderLibrary(){
+ const modeSeg=`<div class="seg"><button class="${S.libMode==="mine"?"on":""}" data-act="libMode" data-v="mine">ของฉัน</button><button class="${S.libMode==="comm"?"on":""}" data-act="libMode" data-v="comm">ชุมชน</button></div>`;
+ if(S.libMode==="comm"){
+  const list=getComm();
+  return `${modeSeg}
+  <p class="xs muted" style="margin:0">ชุดที่ผู้ใช้เผยแพร่ เก็บไว้ในคลังของคุณได้ หรือแชร์ลิงก์ให้เพื่อน</p>
+  ${list.length?list.map(commCard).join(""):emptyBox("ยังไม่มีชุดในชุมชน","เผยแพร่ชุดของคุณให้คนอื่นเห็นได้",false)}`;
+ }
  const list=S.sets.filter(s=>S.libTab==="all"||s.exported);
  return `
+ ${modeSeg}
  <div class="seg">
   <button class="${S.libTab==="all"?"on":""}" data-act="libTab" data-v="all">ทั้งหมด (${S.sets.length})</button>
   <button class="${S.libTab==="exp"?"on":""}" data-act="libTab" data-v="exp">ส่งออกแล้ว (${S.sets.filter(s=>s.exported).length})</button>
@@ -422,7 +440,7 @@ function renderSetup(){
  </section>`:""}
  <section class="section">
   <div class="lbl">3. จำนวนสติกเกอร์</div>
-  <div class="seg">${[1,4,8,16].map(n=>`<button class="${d.count===n?"on":""}" data-act="count" data-v="${n}">${n} รูป</button>`).join("")}</div>
+  <div class="seg">${[1,4,8,16,24].map(n=>`<button class="${d.count===n?"on":""}" data-act="count" data-v="${n}">${n} รูป</button>`).join("")}</div>
  </section>
  <section class="section">
   <div class="lbl">4. รูปแบบข้อความ</div>
@@ -458,15 +476,16 @@ function renderGenerating(){
 function renderResult(){
  const set=curSet();
  if(!set) return emptyBox("ไม่พบชุดนี้","กลับไปเลือกชุดใหม่",false);
- const n=set.stickers.length;const canLine=n>=MIN_LINE;
+ const canLine=lineReady(set).ok;
  return `
  <p class="sm muted" style="margin:0">แตะที่รูปเพื่อแก้ไขข้อความ ฟอนต์ สี และขอบ · ลากข้อความบนรูปเพื่อย้ายตำแหน่ง</p>
- <div class="grid-res ${n>=8?"c4":"c2"}">${set.stickers.map((st,i)=>`<div class="cell" role="button" data-act="edit" data-i="${i}"><span class="idx">${i+1}</span>${stickerHTML(st,set.style)}</div>`).join("")}</div>
+ <div class="grid-res ${set.stickers.length>=8?"c4":"c2"}">${set.stickers.map((st,i)=>`<div class="cell" role="button" data-act="edit" data-i="${i}"><span class="idx">${i+1}</span>${stickerHTML(st,set.style)}</div>`).join("")}</div>
  <div class="section">
   <div class="row between"><b>${esc(set.name)}</b><span class="status ${set.exported?"st-done":"st-wait"}">${set.exported?"ส่งออก LINE แล้ว":"ยังไม่ส่งออก"}</span></div>
   <button class="btn" data-act="savePng">${set.kind==="anim"?"บันทึกทั้งชุดเป็น APNG (พื้นหลังโปร่งใส)":"บันทึกทั้งหมดเป็น PNG 512×512 (พื้นหลังโปร่งใส)"}</button>
-  <button class="btn ghost" data-act="exportLine" ${canLine?"":"disabled"}>${set.kind==="anim"?"ส่งออกชุด LINE Animated (.ZIP)":"ส่งออกชุด LINE Creators (.ZIP)"}</button>
-  ${canLine?"":`<div class="xs muted">ต้องมีอย่างน้อย ${MIN_LINE} รูปก่อนส่งออก LINE (กติกาในต้นแบบนี้)</div>`}
+  <button class="btn ghost" data-act="shareSheet" data-id="${set.id}">แชร์ชุดนี้</button>
+  <button class="btn ghost" data-act="exportLine" ${canLine?"":"disabled"}>ส่งขึ้น LINE Creators (ZIP + ขั้นตอน)</button>
+  ${canLine?"":`<div class="xs muted">ต้องมี 8, 16 หรือ 24 รูป (APNG 5–20 เฟรมถ้าเป็นเคลื่อนไหว) ก่อนส่งขึ้น LINE</div>`}
  </div>`;
 }
 function renderStore(){
@@ -517,7 +536,48 @@ function renderProfile(){
   ${menuRow("trash","ลบสติกเกอร์ทั้งหมด","ลบทุกชุดในแกลเลอรี","confirmClear","",true)}
   ${menuRow("refresh","รีเซ็ตต้นแบบ","กลับไปเป็นข้อมูลตั้งต้น","confirmReset","",true)}
  </div></div>
- <p class="xs muted" style="text-align:center">StickMe by Monte · V.0.05.00 · ข้อมูลทดลองทั้งหมด</p>`;
+ <p class="xs muted" style="text-align:center">StickMe by Monte · V.0.06.00 · ข้อมูลทดลองทั้งหมด</p>`;
+}
+
+function getComm(){return [...COMMUNITY,...S.sets.filter(s=>s.shared).map(s=>({...s,author:S.userName||"ฉัน",likes:0,mine:true}))];}
+function findAny(id){return S.sets.find(s=>s.id===id)||getComm().find(c=>c.id===id);}
+const linkOf=c=>`https://stickme.example/s/${c.id}`;
+function commCard(c){
+ return `<div class="card setrow" role="button" data-act="openComm" data-id="${c.id}">
+  <div class="head"><b>${esc(c.name)}</b><span class="status ${c.mine?"st-done":"st-wait"}">${c.kind==="anim"?"เคลื่อนไหว":"ภาพนิ่ง"}</span></div>
+  <div class="thumbs">${c.stickers.slice(0,4).map(st=>stickerHTML(st,c.style)).join("")}</div>
+  <div class="xs muted">${c.mine?"ของคุณ · เผยแพร่แล้ว":`โดย ${esc(c.author)} · ${c.likes} คนเก็บไว้แล้ว`} · ${c.stickers.length} รูป</div>
+ </div>`;
+}
+function openCommSheet(id){
+ const c=getComm().find(x=>x.id===id);if(!c) return;
+ openSheet(`<div class="grab"></div><h3 class="sh">${esc(c.name)}</h3>
+ <div class="xs muted">${c.mine?"ของคุณ · เผยแพร่แล้ว":`โดย ${esc(c.author)}`} · ${c.stickers.length} รูป · ${c.kind==="anim"?"เคลื่อนไหว":"ภาพนิ่ง"}</div>
+ <div class="thumbs">${c.stickers.slice(0,8).map(st=>stickerHTML(st,c.style)).join("")}</div>
+ <button class="btn" data-act="copyComm" data-id="${c.id}">เก็บไว้ในคลังของฉัน</button>
+ <button class="btn ghost" data-act="shareSheet" data-id="${c.id}">แชร์ชุดนี้</button>
+ <button class="btn ghost" data-act="closeSheet">ปิด</button>`);
+}
+function openShare(id){
+ const own=S.sets.find(s=>s.id===id);const c=findAny(id);if(!c) return;
+ const canLink=!own||own.shared;
+ openSheet(`<div class="grab"></div><h3 class="sh">แชร์ชุด ${esc(c.name)}</h3>
+ ${canLink?`<div class="card xs" style="word-break:break-all">${esc(linkOf(c))} (ลิงก์จำลอง)</div>
+  <button class="btn" data-act="nativeShare" data-id="${id}">แชร์ผ่านแอปของเครื่อง</button>
+  <button class="btn ghost" data-act="copyLink" data-id="${id}">คัดลอกลิงก์</button>`
+  :`<p class="muted" style="margin:0">ชุดนี้ยังเป็นส่วนตัว เผยแพร่ให้ชุมชนก่อนจึงจะแชร์ลิงก์ได้</p>`}
+ ${own?(own.shared?`<button class="btn ghost" data-act="unpublish" data-id="${id}">ยกเลิกการเผยแพร่</button>`:`<button class="btn" data-act="publish" data-id="${id}">เผยแพร่ให้ชุมชนเห็น</button>`):""}
+ <button class="btn ghost" data-act="closeSheet">ปิด</button>`);
+}
+function lineReady(set){
+ const n=set.stickers.length,anim=set.kind==="anim";
+ const checks=[
+  {t:`จำนวน ${n} รูป (ต้องเป็น 8, 16 หรือ 24)`,ok:[8,16,24].includes(n)},
+  {t:anim?"APNG 5–20 เฟรมทุกรูป":"PNG พื้นหลังโปร่งใส ไม่เกิน 370×320 px",ok:anim?set.stickers.every(s=>s.frames>=5&&s.frames<=20):true},
+  {t:"ทุกรูปมีข้อความ",ok:set.stickers.every(s=>s.text&&s.text.trim().length>0)},
+  {t:"ชื่อชุดไม่เกิน 50 ตัวอักษร",ok:set.name.length<=50}
+ ];
+ return {ok:checks.every(c=>c.ok),checks};
 }
 
 /* ---------- Actions: generate flow ---------- */
@@ -595,11 +655,12 @@ document.addEventListener("pointerup",()=>{drag=false;});
 document.addEventListener("pointercancel",()=>{drag=false;});
 
 function exportLine(){
- const set=curSet();if(!set||set.stickers.length<MIN_LINE) return;
- openSheet(`<div class="grab"></div><h3 class="sh">ส่งออกชุด LINE Creators</h3>
- <ul class="plist"><li>จำนวน ${set.stickers.length} รูป (ตรงกติกาตัวอย่าง)</li><li>${set.kind==="anim"?"แปลงเป็น APNG ไม่เกิน 320×270 px และ 300 KB ต่อรูป":"ย่อทุกรูปไม่เกิน 370×320 px อัตโนมัติ"}</li><li>สร้างรูป Main 240×240 px และ Tab 96×74 px</li><li>บีบอัดเป็นไฟล์ .ZIP พร้อมอัปโหลด</li></ul>
- <button class="btn" data-act="zipNow">สร้างไฟล์ .ZIP (จำลอง)</button>
- <button class="btn ghost" data-act="openLine">เปิดหน้าอัปโหลด LINE Creators (In-App Browser)</button>
+ const set=curSet();if(!set) return;const r=lineReady(set);
+ openSheet(`<div class="grab"></div><h3 class="sh">ส่งขึ้น LINE Creators</h3>
+ <ul class="plist">${r.checks.map(c=>`<li>${c.ok?"✓":"✗"} ${c.t}</li>`).join("")}</ul>
+ <ol class="plist"><li>สร้างไฟล์ ZIP ที่ผ่านกติกาในแอป</li><li>เปิดหน้า LINE Creators Market แล้วกด New Submission</li><li>อัปโหลด ZIP ระบบจะสร้างรูปหลัก 240×240 และไอคอนแชท 96×74 ให้ (จำลอง)</li><li>กด Request เพื่อส่งให้ LINE รีวิว</li></ol>
+ <button class="btn" data-act="zipNow" ${r.ok?"":"disabled"}>สร้างไฟล์ ZIP (จำลอง)</button>
+ <button class="btn ghost" data-act="openLine">เปิดหน้า LINE Creators Market (จำลอง)</button>
  <button class="btn ghost" data-act="closeSheet">ปิด</button>`);
 }
 function watchAd(){
@@ -620,7 +681,7 @@ function openLedger(){
 function openHelp(){
  S.helpSeen=true;
  openSheet(`<div class="grab"></div><h3 class="sh">อ่านก่อนทดลอง</h3>
- <ul class="plist"><li>ข้อมูลทั้งหมดเป็นข้อมูลทดลอง ไม่มีการเชื่อมต่อฐานข้อมูล AI หรือระบบชำระเงินจริง</li><li>แผนผู้ให้บริการ (ยังไม่เชื่อมต่อจริง): ภาพนิ่งใช้ Cloudflare Workers AI · รูปถ่ายคนใช้ fal.ai · สติกเกอร์เคลื่อนไหวเรนเดอร์ APNG ในเครื่อง</li><li>ลองสร้างสติกเกอร์: กด + สร้าง เลือกประเภท (รูปภาพหรือเคลื่อนไหว) แล้วอัปโหลดรูป (หรือกด “ใช้รูปตัวอย่าง”) เลือกจำนวนและข้อความ แล้วกดสร้าง</li><li>สิทธิ์ฟรี 5 รูปต่อวัน เมื่อหมดแล้วจะหักคอยน์ 5 คอยน์ต่อรูป</li><li>ลองดูโฆษณารับคอยน์ หรือซื้อแพ็กเกจในแท็บร้านคอยน์ (จำลอง ไม่มีการตัดเงิน)</li><li>รีเซ็ตข้อมูลทดลองได้ที่ ฉัน แล้วกดรีเซ็ตต้นแบบ</li></ul>
+ <ul class="plist"><li>ข้อมูลทั้งหมดเป็นข้อมูลทดลอง ไม่มีการเชื่อมต่อฐานข้อมูล AI หรือระบบชำระเงินจริง</li><li>แผนผู้ให้บริการ (ยังไม่เชื่อมต่อจริง): ภาพนิ่งใช้ Cloudflare Workers AI · รูปถ่ายคนใช้ fal.ai · สติกเกอร์เคลื่อนไหวเรนเดอร์ APNG ในเครื่อง</li><li>ลองสร้างสติกเกอร์: กด + สร้าง เลือกประเภท (รูปภาพหรือเคลื่อนไหว) แล้วอัปโหลดรูป (หรือกด “ใช้รูปตัวอย่าง”) เลือกจำนวนและข้อความ แล้วกดสร้าง</li><li>สิทธิ์ฟรี 5 รูปต่อวัน เมื่อหมดแล้วจะหักคอยน์ 5 คอยน์ต่อรูป</li><li>ชุมชน: เผยแพร่ชุดของคุณ เก็บชุดของคนอื่นไว้ในคลัง หรือแชร์ลิงก์ได้</li><li>ส่งขึ้น LINE: ระบบตรวจกติกาก่อนสร้าง ZIP (จำนวน 8/16/24 รูป และ APNG 5–20 เฟรม)</li><li>ลองดูโฆษณารับคอยน์ หรือซื้อแพ็กเกจในแท็บร้านคอยน์ (จำลอง ไม่มีการตัดเงิน)</li><li>รีเซ็ตข้อมูลทดลองได้ที่ ฉัน แล้วกดรีเซ็ตต้นแบบ</li></ul>
  <button class="btn" data-act="closeSheet">เข้าใจแล้ว</button>`);
 }
 
@@ -647,7 +708,7 @@ function renderLogin(){
   </div>
   <button class="link" data-act="loginToggle">${signup?"มีบัญชีแล้ว? เข้าสู่ระบบ":"ยังไม่มีบัญชี? สมัครใหม่"}</button>
   <p class="xs muted" style="margin:0">การเข้าสู่ระบบครั้งแรกต้องต่ออินเทอร์เน็ต · <u data-act="privacy" style="cursor:pointer">นโยบายความเป็นส่วนตัว</u></p>
-  <div class="xs muted">V.0.05.00</div>
+  <div class="xs muted">V.0.06.00</div>
  </section>`;
 }
 function loginAs(name,line){
@@ -705,6 +766,16 @@ const ACT={
   S.promoApplied=raw;S.promoMsg=`ใช้โค้ด ${raw} แล้ว ลด ${P.pct}% ในการซื้อครั้งถัดไป`;toast("ใช้โค้ดสำเร็จ");render();
  },
  ownerOff:()=>{S.owner=false;toast("ออกจากโหมดเจ้าของแล้ว");render();},
+ libMode:d=>{S.libMode=d.v;render();},
+ openComm:d=>openCommSheet(d.id),
+ copyComm:d=>{const c=getComm().find(x=>x.id===d.id);if(!c) return;S.sets.unshift({id:newId(),name:`${c.name} (จากชุมชน)`,style:c.style,kind:c.kind||"static",exported:false,shared:false,stickers:c.stickers.map(x=>({...x}))});S.libMode="mine";S.curSet=null;closeSheet();go("library",{replace:true});toast("เก็บไว้ในคลังของคุณแล้ว");},
+ shareSheet:d=>openShare(d.id),
+ nativeShare:d=>{const c=findAny(d.id);if(!c) return;if(navigator.share){navigator.share({title:c.name,text:`ชุดสติกเกอร์ ${c.name} จาก StickMe`,url:linkOf(c)}).catch(()=>{});}else toast("เครื่องนี้ไม่รองรับการแชร์ (ตัวอย่าง)");},
+ copyLink:()=>toast("คัดลอกลิงก์แล้ว (จำลอง)"),
+ publish:d=>confirmBox("เผยแพร่ชุดนี้ให้ชุมชน?","ชื่อชุดและรูปทั้งหมดจะปรากฏในหมวดชุมชนของทุกคนในแอป และลิงก์แชร์จะเปิดดูได้",
+   "เผยแพร่",()=>{const x=S.sets.find(q=>q.id===d.id);if(x) x.shared=true;toast("เผยแพร่ให้ชุมชนแล้ว");render();}),
+ unpublish:d=>confirmBox("ยกเลิกการเผยแพร่?","ชุดนี้จะหายจากหมวดชุมชน และลิงก์แชร์จะใช้ไม่ได้",
+   "ยกเลิกการเผยแพร่",()=>{const x=S.sets.find(q=>q.id===d.id);if(x) x.shared=false;toast("ยกเลิกการเผยแพร่แล้ว");render();},true),
  ledger:()=>openLedger(),
  help:()=>openHelp(),
  theme:()=>{S.dark=!S.dark;document.documentElement.dataset.theme=S.dark?"dark":"light";render();},
